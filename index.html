@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+ .fake-ad { background:#fff3cd; color:#856404; border:1px solid #ffeeba; padding:12px; margin:10px auto; border-radius:6px; text-align:center; font-family:sans-serif; position:relative; z-index:99999; display:flex; flex-direction:column; justify-content:center; align-items:center; } .fake-ad-tag { position:absolute; top:2px; left:5px; font-size:9px; background:#ccc; color:#fff; padding:1px 3px; border-radius:2px; } .fake-ad-title { font-size:13px; display:block; margin-bottom:4px; font-weight:bold; } .fake-ad-close { position:absolute; top:4px; right:6px; background:none; border:none; font-weight:bold; cursor:pointer; } .video-ad-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); color:white; z-index:99999999; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:sans-serif; padding:20px; text-align:center; } .video-box { width:100%; max-width:320px; height:180px; background:#000; display:flex; justify-content:center; align-items:center; border:2px solid #00b0ff; margin-bottom:15px; border-radius:6px; color:#00b0ff; font-weight:bold; } .video-timer-text { font-size:14px; margin-bottom:15px; } .video-btn { padding:10px 20px; background:#00e676; border:none; color:#052e16; font-weight:bold; border-radius:4px; cursor:pointer; } .video-btn:disabled { background:#3a3a40!important; color:#8e8e93!important; cursor:not-allowed!important; opacity:0.6; }  .fake-ad { width: calc(100% - 20px); } 
+body { background: #111; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: sans-serif; }
+.card { background: #222; padding: 25px; border-radius: 8px; text-align: center; border: 1px solid #00b0ff; box-shadow: 0 4px 15px rgba(0,176,255,0.2); width: 90%; max-width: 400px; margin: 20px; }
+</style>
+<script>(function() { const origLog = console.log; const origErr = console.error; const origWarn = console.warn; console.log = function(...args) { window.parent.postMessage({ type: 'log', data: args.join(' ') }, '*'); origLog.apply(console, args); }; console.error = function(...args) { window.parent.postMessage({ type: 'error', data: args.join(' ') }, '*'); origErr.apply(console, args); }; console.warn = function(...args) { window.parent.postMessage({ type: 'warn', data: args.join(' ') }, '*'); origWarn.apply(console, args); }; window.onerror = function(m, s, l) { window.parent.postMessage({ type: 'error', data: m + " (Dòng " + l + ")" }, '*'); }; })();</script>
+</head>
+<body>
+<div class="card">
+    <h1>Giao diện Trang 1 ✨</h1>
+    <p>Trình soạn thảo VS Code với bộ HTML/CSS/JS/Python Trang 1 độc lập!</p>
+    <a href="https://google.com">Link Thử Nhiệm</a>
+</div>
+<script>
+console.log("⚡ [Trang 1] JavaScript đã sẵn sàng hoạt động!");
+
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+            <script>
+            (async function() {
+                const rawPy = "# Python Trang 1 Full-Auto\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nprint(\"🐍 [Trang 1] Đang thực thi Python...\")\nx = np.linspace(0, 10, 100)\ny = np.sin(x)\n\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color='#00b0ff', linewidth=2, label='sin(x)')\nplt.title('Trang 1: Đồ thị Hàm Sine')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.legend()\nplt.show()";
+                if (rawPy && rawPy.trim()) {
+                    if (typeof loadPyodide === 'function') {
+                        try {
+                            console.log("⏳ Đang khởi chạy môi trường Python (Pyodide)...");
+                            if (!window._pyodideInstance) {
+                                window._pyodideInstance = await loadPyodide();
+                            }
+
+                            function printToScreen(text, isError = false) {
+                                let pyContainer = document.getElementById('python-output');
+                                if (!pyContainer) {
+                                    pyContainer = document.createElement('div');
+                                    pyContainer.id = 'python-output';
+                                    pyContainer.style.cssText = 'background: #18181b; color: #4ade80; border: 1px solid #27272a; padding: 14px; margin: 15px auto; border-radius: 8px; font-family: "Courier New", Courier, monospace; font-size: 13px; white-space: pre-wrap; line-height: 1.5; max-width: 95%; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 90%; word-break: break-all;';
+                                    pyContainer.innerHTML = '<strong style="color: #38bdf8; display: block; margin-bottom: 8px; border-bottom: 1px solid #27272a; padding-bottom: 6px; font-size: 14px;">🐍 Terminal Python Output (P1):</strong>';
+                                    document.body.appendChild(pyContainer);
+                                }
+                                const line = document.createElement('div');
+                                if (isError) line.style.color = '#f87171';
+                                line.textContent = text;
+                                pyContainer.appendChild(line);
+                            }
+
+                            window._pyodideInstance.setStdout({ 
+                                batched: (msg) => { 
+                                    console.log(msg); 
+                                    printToScreen(msg, false); 
+                                } 
+                            });
+                            
+                            window._pyodideInstance.setStderr({ 
+                                batched: (msg) => { 
+                                    console.error(msg); 
+                                    printToScreen(msg, true); 
+                                } 
+                            });
+
+                            window._pyodideInstance.setStdin({
+                                stdin: () => {
+                                    const val = prompt("🐍 Python (P1) yêu cầu nhập dữ liệu (input):");
+                                    return val !== null ? val : "";
+                                }
+                            });
+
+                            console.log("📦 Đang tự động kiểm tra và tải các thư viện Python được import...");
+                            await window._pyodideInstance.loadPackagesFromImports(rawPy);
+
+                            await window._pyodideInstance.runPythonAsync(rawPy);
+
+                            if (rawPy.includes("matplotlib")) {
+                                try {
+                                    const imgData = await window._pyodideInstance.runPythonAsync(
+                                        "import io, base64\n" +
+                                        "import matplotlib.pyplot as plt\n" +
+                                        "if plt.get_fignums():\n" +
+                                        "    buf = io.BytesIO()\n" +
+                                        "    plt.savefig(buf, format='png', bbox_inches='tight')\n" +
+                                        "    buf.seek(0)\n" +
+                                        "    img_str = base64.b64encode(buf.read()).decode('utf-8')\n" +
+                                        "    plt.close('all')\n" +
+                                        "    img_str\n" +
+                                        "else:\n" +
+                                        "    ''"
+                                    );
+                                    if (imgData) {
+                                        let pyContainer = document.getElementById('python-output');
+                                        if (pyContainer) {
+                                            const img = document.createElement('img');
+                                            img.src = 'data:image/png;base64,' + imgData;
+                                            img.style.cssText = 'max-width: 100%; border-radius: 6px; margin-top: 10px; border: 1px solid #3f3f46; display: block;';
+                                            pyContainer.appendChild(img);
+                                        }
+                                    }
+                                } catch(e) { console.error("Lỗi xuất đồ thị:", e); }
+                            }
+                        } catch(err) {
+                            console.error("🐍 [Python Error] " + err.message);
+                        }
+                    } else {
+                        console.warn("⚠️ Không thể tải thư viện Pyodide. Hãy kiểm tra kết nối mạng để chạy Python.");
+                    }
+                }
+            })();
+            </script>
+</body>
+</html>
