@@ -1,756 +1,111 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07111f">
-  <title>CodeForge — Web Code Studio</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #07111f;
-      --bg-deep: #040a13;
-      --panel: rgba(15, 29, 48, 0.86);
-      --panel-solid: #0e1d30;
-      --panel-soft: #12263e;
-      --line: rgba(153, 190, 225, 0.16);
-      --line-strong: rgba(85, 194, 255, 0.46);
-      --text: #edf7ff;
-      --muted: #8fa9bf;
-      --blue: #54c7ff;
-      --blue-strong: #1f9de0;
-      --mint: #61e7c4;
-      --amber: #ffc86b;
-      --danger: #ff8298;
-      --shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
-      --radius-xl: 26px;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(31, 157, 224, 0.18), transparent 30rem),
-        radial-gradient(circle at 90% 22%, rgba(97, 231, 196, 0.10), transparent 24rem),
-        linear-gradient(145deg, var(--bg), var(--bg-deep) 72%);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    button, input, select, textarea { font: inherit; }
-    button { color: inherit; }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 3px solid rgba(84, 199, 255, 0.32);
-      outline-offset: 2px;
-    }
-
-    .app-shell { width: min(1440px, 100%); margin: 0 auto; padding: 0 28px 46px; }
-    .topbar {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(97, 231, 196, 0.48);
-      border-radius: 13px;
-      color: var(--mint);
-      background: linear-gradient(135deg, rgba(84, 199, 255, 0.17), rgba(97, 231, 196, 0.11));
-      box-shadow: inset 0 0 22px rgba(84, 199, 255, 0.12);
-      font-size: 19px;
-      font-weight: 800;
-    }
-    .brand-copy { min-width: 0; }
-    .brand-title { margin: 0; font-size: 15px; letter-spacing: 0.16em; font-weight: 800; text-transform: uppercase; }
-    .brand-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-    .topbar-actions { display: flex; align-items: center; gap: 14px; }
-    .runtime-pill, .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 34px;
-      padding: 0 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.025);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      display: inline-block;
-      border-radius: 50%;
-      background: var(--mint);
-      box-shadow: 0 0 13px var(--mint);
-    }
-    .status-dot.busy { background: var(--amber); box-shadow: 0 0 13px var(--amber); }
-    .status-dot.error { background: var(--danger); box-shadow: 0 0 13px var(--danger); }
-
-    .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr); gap: 30px; padding: 68px 0 40px; align-items: end; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--mint); font-size: 12px; letter-spacing: 0.16em; font-weight: 800; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--mint); }
-    h1 { max-width: 780px; margin: 18px 0 16px; font-size: clamp(38px, 5.2vw, 72px); line-height: 0.98; letter-spacing: -0.055em; }
-    .hero h1 span { color: var(--blue); }
-    .hero-copy { max-width: 620px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; }
-    .hero-side { padding: 23px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(145deg, rgba(18, 38, 62, 0.74), rgba(7, 17, 31, 0.5)); box-shadow: var(--shadow); }
-    .hero-side-label { color: var(--muted); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; }
-    .hero-side strong { display: block; margin: 11px 0 8px; font-size: 19px; }
-    .hero-side p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-    .feature-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 27px; }
-    .feature-chip { padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; color: #b8cee0; background: rgba(255, 255, 255, 0.025); font-size: 12px; }
-
-    .workspace { display: grid; gap: 18px; }
-    .card { border: 1px solid var(--line); border-radius: var(--radius-xl); background: linear-gradient(150deg, rgba(15, 29, 48, 0.94), rgba(10, 21, 35, 0.88)); box-shadow: var(--shadow); overflow: hidden; }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 21px 24px; border-bottom: 1px solid var(--line); }
-    .section-heading { display: flex; align-items: center; gap: 13px; min-width: 0; }
-    .section-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(84, 199, 255, 0.28); border-radius: 10px; color: var(--blue); background: rgba(84, 199, 255, 0.09); font-weight: 800; }
-    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
-    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-    .section-actions { display: flex; align-items: center; gap: 9px; }
-
-    .button {
-      min-height: 39px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 0 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      color: #c7d9e8;
-      background: rgba(255, 255, 255, 0.035);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 750;
-      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, color 160ms ease;
-    }
-    .button:hover { border-color: rgba(84, 199, 255, 0.55); color: var(--text); background: rgba(84, 199, 255, 0.10); transform: translateY(-1px); }
-    .button.primary { border-color: rgba(84, 199, 255, 0.52); color: #061421; background: linear-gradient(135deg, #75d8ff, #48b9f0); box-shadow: 0 8px 25px rgba(31, 157, 224, 0.18); }
-    .button.primary:hover { color: #061421; background: linear-gradient(135deg, #96e2ff, #56c8f5); }
-    .button.mint { border-color: rgba(97, 231, 196, 0.45); color: #061b18; background: linear-gradient(135deg, #8af4d9, #54d8b4); }
-    .button:disabled { opacity: 0.48; cursor: wait; transform: none; }
-    .button.small { min-height: 32px; padding: 0 10px; font-size: 11px; }
-
-    .importer-panel { padding: 21px 24px 24px; background: linear-gradient(180deg, rgba(84, 199, 255, 0.045), transparent); }
-    .importer-panel[hidden] { display: none; }
-    .importer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px auto; gap: 12px; align-items: end; }
-    .field { display: grid; gap: 8px; }
-    .field label { color: #b8cfe0; font-size: 11px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
-    .input, .select, .code-input {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      color: var(--text);
-      background: rgba(3, 11, 20, 0.52);
-      transition: border-color 160ms ease, box-shadow 160ms ease;
-    }
-    .input, .select { height: 42px; padding: 0 13px; }
-    .select { cursor: pointer; }
-    .input::placeholder { color: #647e94; }
-    .input:focus, .select:focus, .code-input:focus { border-color: var(--line-strong); box-shadow: 0 0 0 4px rgba(84, 199, 255, 0.08); outline: none; }
-    .importer-help { display: flex; align-items: flex-start; gap: 8px; margin: 14px 1px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .importer-help strong { color: var(--amber); font-weight: 700; }
-    .import-status { min-height: 20px; margin-top: 12px; color: var(--muted); font-size: 12px; }
-    .import-status.success { color: var(--mint); }
-    .import-status.error { color: var(--danger); }
-    .import-status.loading { color: var(--amber); }
-
-    .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.86fr); min-height: 490px; }
-    .editor-pane, .preview-pane { min-width: 0; }
-    .editor-pane { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
-    .preview-pane { display: flex; flex-direction: column; background: #081321; }
-    .pane-toolbar { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 17px; border-bottom: 1px solid var(--line); }
-    .pane-title { display: flex; align-items: center; gap: 9px; color: #c5d9e8; font-size: 12px; font-weight: 750; }
-    .traffic-lights { display: flex; gap: 5px; }
-    .traffic-lights i { width: 7px; height: 7px; display: block; border-radius: 50%; background: #ff7062; }
-    .traffic-lights i:nth-child(2) { background: #ffc861; }
-    .traffic-lights i:nth-child(3) { background: #5be1a6; }
-    .toolbar-right { display: flex; align-items: center; gap: 8px; }
-    .mode-badge { padding: 6px 8px; border: 1px solid rgba(97, 231, 196, 0.24); border-radius: 7px; color: var(--mint); background: rgba(97, 231, 196, 0.07); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-    .editor-wrap { position: relative; flex: 1; display: flex; min-height: 365px; }
-    .line-numbers { width: 49px; flex: 0 0 49px; padding: 18px 11px 18px 0; color: #456075; background: rgba(2, 9, 16, 0.36); font: 12px/1.7 "SFMono-Regular", Consolas, "Liberation Mono", monospace; text-align: right; user-select: none; overflow: hidden; }
-    .code-input { min-height: 100%; resize: none; padding: 18px 17px; border: 0; border-radius: 0; outline: none; color: #d7efff; background: transparent; font: 12px/1.7 "SFMono-Regular", Consolas, "Liberation Mono", monospace; tab-size: 2; white-space: pre; overflow: auto; }
-    .code-input:focus { box-shadow: none; }
-    .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--line); }
-    .editor-meta { color: #6e8ba1; font: 11px "SFMono-Regular", Consolas, monospace; }
-    .editor-actions { display: flex; gap: 8px; }
-    .preview-frame-wrap { flex: 1; position: relative; padding: 14px; }
-    #web-preview { width: 100%; height: 100%; min-height: 404px; display: block; border: 1px solid rgba(153, 190, 225, 0.15); border-radius: 12px; background: white; }
-    .preview-empty { position: absolute; inset: 14px; display: grid; place-items: center; border: 1px dashed rgba(153, 190, 225, 0.18); border-radius: 12px; color: #6e8ba1; background: rgba(4, 11, 19, 0.58); text-align: center; pointer-events: none; }
-    .preview-empty[hidden] { display: none; }
-    .preview-empty-inner { max-width: 220px; }
-    .preview-empty-icon { width: 43px; height: 43px; display: grid; place-items: center; margin: 0 auto 13px; border: 1px solid rgba(84, 199, 255, 0.26); border-radius: 12px; color: var(--blue); background: rgba(84, 199, 255, 0.08); font-size: 20px; }
-    .preview-empty strong { display: block; margin-bottom: 7px; color: #b6cadb; font-size: 13px; }
-    .preview-empty p { margin: 0; font-size: 11px; line-height: 1.55; }
-
-    .python-card { overflow: visible; }
-    .python-body { padding: 20px 24px 24px; }
-    .python-intro { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid rgba(97, 231, 196, 0.16); border-radius: 12px; background: rgba(97, 231, 196, 0.045); }
-    .python-intro-icon { color: var(--mint); font-size: 17px; }
-    .python-intro p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-    .python-intro strong { color: #d8fff4; }
-    #python-output { display: none; width: 100%; margin-top: 16px; padding: 14px; border: 1px solid rgba(97, 231, 196, 0.22); border-radius: 12px; color: #80f0b9; background: #081612; font: 12px/1.6 "SFMono-Regular", Consolas, "Liberation Mono", monospace; white-space: pre-wrap; overflow: auto; }
-    #python-output.visible { display: block; }
-    #python-output strong { display: block; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(97, 231, 196, 0.15); color: var(--blue); font-family: Inter, sans-serif; font-size: 12px; }
-    #python-output img { max-width: 100%; margin-top: 10px; border: 1px solid rgba(153, 190, 225, 0.18); border-radius: 8px; }
-    .footer-note { margin: 21px 0 0; color: #627d92; font-size: 11px; text-align: center; }
-
-    /* Giữ lại các lớp tương thích của bản trước. */
-    .fake-ad { width: calc(100% - 20px); padding: 12px; margin: 10px auto; border: 1px solid #ffeeba; border-radius: 6px; color: #856404; background: #fff3cd; font-family: sans-serif; text-align: center; position: relative; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .fake-ad-tag { position: absolute; top: 2px; left: 5px; padding: 1px 3px; border-radius: 2px; color: #fff; background: #ccc; font-size: 9px; }
-    .fake-ad-title { display: block; margin-bottom: 4px; font-size: 13px; font-weight: bold; }
-    .fake-ad-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-weight: bold; cursor: pointer; }
-    .video-ad-overlay { position: fixed; inset: 0; z-index: 99999999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; color: white; background: rgba(0, 0, 0, 0.96); font-family: sans-serif; text-align: center; }
-    .video-box { width: 100%; max-width: 320px; height: 180px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; border: 2px solid #00b0ff; border-radius: 6px; color: #00b0ff; background: #000; font-weight: bold; }
-    .video-timer-text { margin-bottom: 15px; font-size: 14px; }
-    .video-btn { padding: 10px 20px; border: 0; border-radius: 4px; color: #052e16; background: #00e676; font-weight: bold; cursor: pointer; }
-    .video-btn:disabled { border: 0; color: #8e8e93; background: #3a3a40 !important; opacity: 0.6; cursor: not-allowed !important; }
-
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 48px; }
-      .hero-side { max-width: 600px; }
-      .editor-layout { grid-template-columns: 1fr; }
-      .editor-pane { border-right: 0; border-bottom: 1px solid var(--line); }
-      #web-preview { min-height: 360px; }
-    }
-    @media (max-width: 650px) {
-      .app-shell { padding: 0 15px 32px; }
-      .topbar { min-height: 68px; }
-      .runtime-pill { display: none; }
-      .brand-title { font-size: 13px; }
-      .brand-subtitle { font-size: 11px; }
-      .hero { padding: 39px 0 28px; }
-      h1 { font-size: clamp(38px, 12vw, 58px); }
-      .hero-copy { font-size: 15px; }
-      .card-header, .importer-panel, .python-body { padding-left: 16px; padding-right: 16px; }
-      .card-header { align-items: flex-start; flex-direction: column; }
-      .section-actions { width: 100%; justify-content: flex-end; }
-      .importer-grid { grid-template-columns: 1fr; }
-      .importer-grid .button { width: 100%; }
-      .pane-toolbar { padding-left: 12px; padding-right: 12px; }
-      .editor-footer { align-items: flex-start; flex-direction: column; }
-      .editor-actions { width: 100%; }
-      .editor-actions .button { flex: 1; }
-    }
-  </style>
-  <script>
-    // Cầu nối log/lỗi tương thích với môi trường preview cũ.
-    (function () {
-      const origLog = console.log;
-      const origErr = console.error;
-      const origWarn = console.warn;
-      const send = (type, args) => {
-        try { window.parent.postMessage({ type, data: args.join(' ') }, '*'); } catch (e) { /* môi trường độc lập */ }
-      };
-      console.log = function (...args) { send('log', args); origLog.apply(console, args); };
-      console.error = function (...args) { send('error', args); origErr.apply(console, args); };
-      console.warn = function (...args) { send('warn', args); origWarn.apply(console, args); };
-      window.onerror = function (message, source, line) {
-        send('error', [message + ' (Dòng ' + line + ')']);
-      };
-    })();
-  </script>
+<meta charset="UTF-8">
+<style>
+ .fake-ad { background:#fff3cd; color:#856404; border:1px solid #ffeeba; padding:12px; margin:10px auto; border-radius:6px; text-align:center; font-family:sans-serif; position:relative; z-index:99999; display:flex; flex-direction:column; justify-content:center; align-items:center; } .fake-ad-tag { position:absolute; top:2px; left:5px; font-size:9px; background:#ccc; color:#fff; padding:1px 3px; border-radius:2px; } .fake-ad-title { font-size:13px; display:block; margin-bottom:4px; font-weight:bold; } .fake-ad-close { position:absolute; top:4px; right:6px; background:none; border:none; font-weight:bold; cursor:pointer; } .video-ad-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); color:white; z-index:99999999; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:sans-serif; padding:20px; text-align:center; } .video-box { width:100%; max-width:320px; height:180px; background:#000; display:flex; justify-content:center; align-items:center; border:2px solid #00b0ff; margin-bottom:15px; border-radius:6px; color:#00b0ff; font-weight:bold; } .video-timer-text { font-size:14px; margin-bottom:15px; } .video-btn { padding:10px 20px; background:#00e676; border:none; color:#052e16; font-weight:bold; border-radius:4px; cursor:pointer; } .video-btn:disabled { background:#3a3a40!important; color:#8e8e93!important; cursor:not-allowed!important; opacity:0.6; }  .fake-ad { width: calc(100% - 20px); } 
+body { background: #111; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: sans-serif; }
+.card { background: #222; padding: 25px; border-radius: 8px; text-align: center; border: 1px solid #00b0ff; box-shadow: 0 4px 15px rgba(0,176,255,0.2); width: 90%; max-width: 400px; margin: 20px; }
+</style>
+<script>(function() { const origLog = console.log; const origErr = console.error; const origWarn = console.warn; console.log = function(...args) { window.parent.postMessage({ type: 'log', data: args.join(' ') }, '*'); origLog.apply(console, args); }; console.error = function(...args) { window.parent.postMessage({ type: 'error', data: args.join(' ') }, '*'); origErr.apply(console, args); }; console.warn = function(...args) { window.parent.postMessage({ type: 'warn', data: args.join(' ') }, '*'); origWarn.apply(console, args); }; window.onerror = function(m, s, l) { window.parent.postMessage({ type: 'error', data: m + " (Dòng " + l + ")" }, '*'); }; })();</script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">&lt;/&gt;</div>
-        <div class="brand-copy">
-          <p class="brand-title">CodeForge</p>
-          <p class="brand-subtitle">Web code studio · Trang 1</p>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <div class="runtime-pill"><span class="status-dot"></span> Python runtime sẵn sàng</div>
-        <button class="button primary" id="toggle-importer" type="button" aria-expanded="false" aria-controls="web-importer">
-          <span>＋</span> Nhập code từ web
-        </button>
-      </div>
-    </header>
+<div class="card">
+    <h1>Giao diện Trang 1 ✨</h1>
+    <p>Trình soạn thảo VS Code với bộ HTML/CSS/JS/Python Trang 1 độc lập!</p>
+    <a href="https://google.com">Link Thử Nhiệm</a>
+</div>
+<script>
+console.log("⚡ [Trang 1] JavaScript đã sẵn sàng hoạt động!");
 
-    <main>
-      <section class="hero">
-        <div>
-          <div class="eyebrow">Build without limits</div>
-          <h1>Biến ý tưởng thành <span>trải nghiệm web.</span></h1>
-          <p class="hero-copy">Một không gian gọn gàng để lấy mã nguồn, chỉnh sửa HTML, CSS, JavaScript và xem kết quả ngay lập tức — vẫn giữ nguyên môi trường Python mạnh mẽ của bạn.</p>
-          <div class="feature-row" aria-label="Tính năng chính">
-            <span class="feature-chip">HTML / CSS / JS</span>
-            <span class="feature-chip">Live preview</span>
-            <span class="feature-chip">Python + Matplotlib</span>
-          </div>
-        </div>
-        <aside class="hero-side">
-          <div class="hero-side-label">Workspace status</div>
-          <strong>Sẵn sàng để bắt đầu</strong>
-          <p>Bấm <b>Nhập code từ web</b> để mở công cụ nhập URL. Mã nguồn sẽ được đưa vào trình soạn thảo, sau đó bạn có thể chỉnh sửa và chạy bản xem trước an toàn.</p>
-        </aside>
-      </section>
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+            <script>
+            (async function() {
+                const rawPy = "# Python Trang 1 Full-Auto\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nprint(\"🐍 [Trang 1] Đang thực thi Python...\")\nx = np.linspace(0, 10, 100)\ny = np.sin(x)\n\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color='#00b0ff', linewidth=2, label='sin(x)')\nplt.title('Trang 1: Đồ thị Hàm Sine')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.legend()\nplt.show()";
+                if (rawPy && rawPy.trim()) {
+                    if (typeof loadPyodide === 'function') {
+                        try {
+                            console.log("⏳ Đang khởi chạy môi trường Python (Pyodide)...");
+                            if (!window._pyodideInstance) {
+                                window._pyodideInstance = await loadPyodide();
+                            }
 
-      <section class="card" aria-labelledby="web-studio-title">
-        <div class="card-header">
-          <div class="section-heading">
-            <div class="section-icon">&lt;/&gt;</div>
-            <div>
-              <h2 id="web-studio-title">Web code studio</h2>
-              <p>Soạn thảo và xem trước mã nguồn ngay trên trang</p>
-            </div>
-          </div>
-          <div class="section-actions">
-            <span class="status-pill"><span class="status-dot" id="editor-status-dot"></span><span id="editor-status-text">Editor đang chờ</span></span>
-          </div>
-        </div>
+                            function printToScreen(text, isError = false) {
+                                let pyContainer = document.getElementById('python-output');
+                                if (!pyContainer) {
+                                    pyContainer = document.createElement('div');
+                                    pyContainer.id = 'python-output';
+                                    pyContainer.style.cssText = 'background: #18181b; color: #4ade80; border: 1px solid #27272a; padding: 14px; margin: 15px auto; border-radius: 8px; font-family: "Courier New", Courier, monospace; font-size: 13px; white-space: pre-wrap; line-height: 1.5; max-width: 95%; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 90%; word-break: break-all;';
+                                    pyContainer.innerHTML = '<strong style="color: #38bdf8; display: block; margin-bottom: 8px; border-bottom: 1px solid #27272a; padding-bottom: 6px; font-size: 14px;">🐍 Terminal Python Output (P1):</strong>';
+                                    document.body.appendChild(pyContainer);
+                                }
+                                const line = document.createElement('div');
+                                if (isError) line.style.color = '#f87171';
+                                line.textContent = text;
+                                pyContainer.appendChild(line);
+                            }
 
-        <div class="importer-panel" id="web-importer" hidden>
-          <div class="importer-grid">
-            <div class="field">
-              <label for="source-url">Đường dẫn trang web</label>
-              <input class="input" id="source-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url">
-            </div>
-            <div class="field">
-              <label for="source-format">Nội dung muốn lấy</label>
-              <select class="select" id="source-format">
-                <option value="html">Chỉ HTML</option>
-                <option value="full" selected>HTML + CSS + JS</option>
-              </select>
-            </div>
-            <button class="button mint" id="import-source" type="button"><span>▶</span> Chạy &amp; dán code</button>
-          </div>
-          <div class="importer-help"><span>ⓘ</span><span><strong>Lưu ý:</strong> một số website chặn truy cập từ trình duyệt (CORS hoặc yêu cầu đăng nhập). Khi đó công cụ sẽ thử kết nối dự phòng và báo rõ nếu không thể lấy dữ liệu.</span></div>
-          <div class="import-status" id="import-status" role="status" aria-live="polite"></div>
-        </div>
+                            window._pyodideInstance.setStdout({ 
+                                batched: (msg) => { 
+                                    console.log(msg); 
+                                    printToScreen(msg, false); 
+                                } 
+                            });
+                            
+                            window._pyodideInstance.setStderr({ 
+                                batched: (msg) => { 
+                                    console.error(msg); 
+                                    printToScreen(msg, true); 
+                                } 
+                            });
 
-        <div class="editor-layout">
-          <div class="editor-pane">
-            <div class="pane-toolbar">
-              <div class="pane-title"><span class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span> index.html</div>
-              <div class="toolbar-right"><span class="mode-badge" id="editor-mode">HTML + CSS + JS</span><button class="button small" id="copy-code" type="button">Sao chép</button></div>
-            </div>
-            <div class="editor-wrap">
-              <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
-              <textarea class="code-input" id="code-input" spellcheck="false" aria-label="Vùng nhập mã nguồn" placeholder="Dán hoặc nhập mã HTML tại đây...">
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trang web của tôi</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 40px; }
-  </style>
-</head>
-<body>
-  <h1>Xin chào CodeForge!</h1>
-  <p>Hãy nhập một URL để lấy code hoặc tự chỉnh sửa nội dung này.</p>
-  <script>
-    console.log('Trang xem trước đang hoạt động.');
-  </script>
-</body>
-</html></textarea>
-            </div>
-            <div class="editor-footer">
-              <div class="editor-meta"><span id="code-stats">0 dòng · 0 ký tự</span></div>
-              <div class="editor-actions"><button class="button" id="clear-code" type="button">Xóa</button><button class="button primary" id="run-code" type="button"><span>▶</span> Chạy xem trước</button></div>
-            </div>
-          </div>
-          <div class="preview-pane">
-            <div class="pane-toolbar">
-              <div class="pane-title"><span class="status-dot"></span> Live preview</div>
-              <div class="toolbar-right"><button class="button small" id="open-preview" type="button">Mở tab mới</button></div>
-            </div>
-            <div class="preview-frame-wrap">
-              <iframe id="web-preview" title="Bản xem trước trang web" sandbox="allow-scripts allow-forms allow-modals"></iframe>
-              <div class="preview-empty" id="preview-empty">
-                <div class="preview-empty-inner"><div class="preview-empty-icon">✦</div><strong>Bản xem trước sẽ xuất hiện ở đây</strong><p>Chỉnh sửa code rồi bấm “Chạy xem trước” để xem thành quả.</p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+                            window._pyodideInstance.setStdin({
+                                stdin: () => {
+                                    const val = prompt("🐍 Python (P1) yêu cầu nhập dữ liệu (input):");
+                                    return val !== null ? val : "";
+                                }
+                            });
 
-      <section class="card python-card" aria-labelledby="python-title">
-        <div class="card-header">
-          <div class="section-heading">
-            <div class="section-icon">🐍</div>
-            <div>
-              <h2 id="python-title">Python playground</h2>
-              <p>Môi trường Python hiện có vẫn được giữ nguyên</p>
-            </div>
-          </div>
-          <div class="status-pill"><span class="status-dot busy" id="python-status-dot"></span><span id="python-status-text">Đang khởi tạo Pyodide…</span></div>
-        </div>
-        <div class="python-body">
-          <div class="python-intro"><div class="python-intro-icon">✦</div><p><strong>Full-auto Python runtime.</strong> Code Python gốc của Trang 1 vẫn tự động chạy, tự tải các thư viện cần thiết và hiển thị cả output lẫn biểu đồ Matplotlib bên dưới.</p></div>
-          <div id="python-output" aria-live="polite"><strong>🐍 Terminal Python Output (P1):</strong></div>
-        </div>
-      </section>
-    </main>
-    <p class="footer-note">CodeForge giữ mã nguồn trong phiên làm việc hiện tại · Không tự động gửi code chỉnh sửa của bạn đi nơi khác.</p>
-  </div>
+                            console.log("📦 Đang tự động kiểm tra và tải các thư viện Python được import...");
+                            await window._pyodideInstance.loadPackagesFromImports(rawPy);
 
-  <script>
-    const sourceUrlInput = document.getElementById('source-url');
-    const sourceFormat = document.getElementById('source-format');
-    const importerPanel = document.getElementById('web-importer');
-    const importerToggle = document.getElementById('toggle-importer');
-    const importButton = document.getElementById('import-source');
-    const importStatus = document.getElementById('import-status');
-    const codeInput = document.getElementById('code-input');
-    const lineNumbers = document.getElementById('line-numbers');
-    const codeStats = document.getElementById('code-stats');
-    const editorMode = document.getElementById('editor-mode');
-    const editorStatusText = document.getElementById('editor-status-text');
-    const editorStatusDot = document.getElementById('editor-status-dot');
-    const preview = document.getElementById('web-preview');
-    const previewEmpty = document.getElementById('preview-empty');
-    const MAX_SOURCE_SIZE = 2_500_000;
-    const MAX_ASSET_SIZE = 700_000;
-    let lastPreviewCode = '';
-    let lastImportedBase = '';
+                            await window._pyodideInstance.runPythonAsync(rawPy);
 
-    function setEditorStatus(text, state) {
-      editorStatusText.textContent = text;
-      editorStatusDot.className = 'status-dot' + (state ? ' ' + state : '');
-    }
-
-    function setImportStatus(text, state) {
-      importStatus.textContent = text;
-      importStatus.className = 'import-status' + (state ? ' ' + state : '');
-    }
-
-    function updateEditorMeta() {
-      const value = codeInput.value;
-      const lines = value ? value.split('\n').length : 0;
-      codeStats.textContent = lines + ' dòng · ' + value.length.toLocaleString('vi-VN') + ' ký tự';
-      lineNumbers.textContent = Array.from({ length: Math.max(lines, 1) }, (_, index) => index + 1).join('\n');
-      editorMode.textContent = /<style\b|<script\b|stylesheet/i.test(value) ? 'HTML + CSS + JS' : 'HTML';
-    }
-
-    function syncLineScroll() {
-      lineNumbers.scrollTop = codeInput.scrollTop;
-    }
-
-    function normaliseUrl(value) {
-      const url = new URL(value.trim());
-      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Chỉ hỗ trợ đường dẫn bắt đầu bằng http:// hoặc https://.');
-      return url.href;
-    }
-
-    async function fetchText(url, options = {}) {
-      const limit = options.limit || MAX_SOURCE_SIZE;
-      const attempts = [
-        { label: 'kết nối trực tiếp', url },
-        { label: 'kết nối dự phòng', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url) }
-      ];
-      let lastError = new Error('Không thể tải dữ liệu.');
-
-      for (const attempt of attempts) {
-        try {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 18000);
-          const response = await fetch(attempt.url, { signal: controller.signal, cache: 'no-store', headers: { Accept: 'text/html, text/css, application/javascript, */*' } });
-          clearTimeout(timeout);
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const contentLength = Number(response.headers.get('content-length') || 0);
-          if (contentLength > limit) throw new Error('Nội dung lớn hơn giới hạn an toàn.');
-          const text = await response.text();
-          if (!text.trim()) throw new Error('Phản hồi trống.');
-          if (text.length > limit) throw new Error('Nội dung lớn hơn giới hạn an toàn.');
-          return { text, method: attempt.label };
-        } catch (error) {
-          lastError = error.name === 'AbortError' ? new Error('Kết nối hết thời gian chờ.') : error;
-        }
-      }
-      throw lastError;
-    }
-
-    function documentToSource(doc) {
-      const doctype = doc.doctype ? '<!DOCTYPE ' + doc.doctype.name + '>\n' : '<!DOCTYPE html>\n';
-      return doctype + doc.documentElement.outerHTML;
-    }
-
-    function extractHtmlOnly(doc) {
-      const clean = doc.cloneNode(true);
-      clean.querySelectorAll('style, link[rel~="stylesheet"], script').forEach((node) => node.remove());
-      return documentToSource(clean);
-    }
-
-    async function inlineExternalAssets(doc, baseUrl) {
-      const assetUrls = [];
-      const styleLinks = Array.from(doc.querySelectorAll('link[rel~="stylesheet"][href]'));
-      for (const link of styleLinks) {
-        const href = link.getAttribute('href');
-        let absolute;
-        try { absolute = new URL(href, baseUrl).href; } catch (e) { continue; }
-        assetUrls.push(absolute);
-        try {
-          const result = await fetchText(absolute, { limit: MAX_ASSET_SIZE });
-          const style = doc.createElement('style');
-          style.setAttribute('data-imported-from', absolute);
-          style.textContent = '\n/* CSS imported from ' + absolute + ' */\n' + result.text + '\n';
-          link.replaceWith(style);
-        } catch (error) {
-          link.setAttribute('data-import-warning', 'Không thể inline CSS: ' + error.message);
-        }
-      }
-
-      const scripts = Array.from(doc.querySelectorAll('script[src]'));
-      for (const script of scripts) {
-        const src = script.getAttribute('src');
-        let absolute;
-        try { absolute = new URL(src, baseUrl).href; } catch (e) { continue; }
-        assetUrls.push(absolute);
-        try {
-          const result = await fetchText(absolute, { limit: MAX_ASSET_SIZE });
-          const inlineScript = doc.createElement('script');
-          Array.from(script.attributes).forEach((attribute) => {
-            if (attribute.name !== 'src') inlineScript.setAttribute(attribute.name, attribute.value);
-          });
-          inlineScript.setAttribute('data-imported-from', absolute);
-          inlineScript.textContent = '\n/* JavaScript imported from ' + absolute + ' */\n' + result.text + '\n';
-          script.replaceWith(inlineScript);
-        } catch (error) {
-          script.setAttribute('data-import-warning', 'Không thể inline JavaScript: ' + error.message);
-        }
-      }
-      return assetUrls.length;
-    }
-
-    async function buildImportedSource(pageUrl, format) {
-      const page = await fetchText(pageUrl);
-      const parser = new DOMParser();
-      const parsed = parser.parseFromString(page.text, 'text/html');
-      if (parsed.querySelector('parsererror')) throw new Error('Trang trả về mã HTML không hợp lệ.');
-
-      if (format === 'html') {
-        return { code: extractHtmlOnly(parsed), method: page.method, assets: 0 };
-      }
-
-      const clone = parsed.cloneNode(true);
-      const head = clone.querySelector('head') || clone.documentElement;
-      if (!clone.querySelector('base')) {
-        const base = clone.createElement('base');
-        base.href = pageUrl;
-        head.insertBefore(base, head.firstChild);
-      }
-      const assets = await inlineExternalAssets(clone, pageUrl);
-      return { code: documentToSource(clone), method: page.method, assets };
-    }
-
-    function showImportedCode(code, sourceUrl, format) {
-      codeInput.value = code;
-      lastImportedBase = sourceUrl;
-      editorMode.textContent = format === 'html' ? 'HTML' : 'HTML + CSS + JS';
-      updateEditorMeta();
-      codeInput.focus();
-      codeInput.setSelectionRange(0, 0);
-      codeInput.scrollTop = 0;
-      syncLineScroll();
-      setEditorStatus('Đã nạp mã nguồn', '');
-      codeInput.dispatchEvent(new Event('input'));
-    }
-
-    importerToggle.addEventListener('click', () => {
-      const isHidden = importerPanel.hasAttribute('hidden');
-      if (isHidden) importerPanel.removeAttribute('hidden');
-      else importerPanel.setAttribute('hidden', '');
-      importerToggle.setAttribute('aria-expanded', String(isHidden));
-      importerToggle.innerHTML = isHidden ? '<span>−</span> Đóng công cụ nhập' : '<span>＋</span> Nhập code từ web';
-      if (isHidden) sourceUrlInput.focus();
-    });
-
-    importButton.addEventListener('click', async () => {
-      let pageUrl;
-      try { pageUrl = normaliseUrl(sourceUrlInput.value); }
-      catch (error) { setImportStatus(error.message || 'Đường dẫn không hợp lệ.', 'error'); sourceUrlInput.focus(); return; }
-
-      importButton.disabled = true;
-      setImportStatus('Đang tải và phân tích mã nguồn…', 'loading');
-      setEditorStatus('Đang nhập mã…', 'busy');
-      try {
-        const result = await buildImportedSource(pageUrl, sourceFormat.value);
-        showImportedCode(result.code, pageUrl, sourceFormat.value);
-        const assetText = sourceFormat.value === 'full' ? ' · ' + result.assets + ' tài nguyên CSS/JS đã xử lý' : '';
-        setImportStatus('Đã dán mã vào editor từ ' + result.method + assetText + '.', 'success');
-      } catch (error) {
-        setImportStatus('Không thể lấy mã nguồn: ' + (error.message || 'lỗi không xác định.'), 'error');
-        setEditorStatus('Nhập mã thất bại', 'error');
-      } finally {
-        importButton.disabled = false;
-      }
-    });
-
-    sourceUrlInput.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') importButton.click();
-    });
-
-    codeInput.addEventListener('input', () => {
-      updateEditorMeta();
-      setEditorStatus('Có thay đổi chưa chạy', 'busy');
-      try { localStorage.setItem('codeforge-code', codeInput.value); } catch (e) { /* storage có thể bị chặn */ }
-    });
-    codeInput.addEventListener('scroll', syncLineScroll);
-    codeInput.addEventListener('keydown', (event) => {
-      if (event.key === 'Tab') {
-        event.preventDefault();
-        const start = codeInput.selectionStart;
-        const end = codeInput.selectionEnd;
-        codeInput.value = codeInput.value.slice(0, start) + '  ' + codeInput.value.slice(end);
-        codeInput.selectionStart = codeInput.selectionEnd = start + 2;
-        codeInput.dispatchEvent(new Event('input'));
-      }
-    });
-
-    document.getElementById('clear-code').addEventListener('click', () => {
-      if (!codeInput.value || window.confirm('Bạn có chắc muốn xóa toàn bộ code trong editor không?')) {
-        codeInput.value = '';
-        updateEditorMeta();
-        setEditorStatus('Editor đang chờ', '');
-        try { localStorage.removeItem('codeforge-code'); } catch (e) { /* storage có thể bị chặn */ }
-      }
-    });
-
-    document.getElementById('copy-code').addEventListener('click', async (event) => {
-      const button = event.currentTarget;
-      try {
-        await navigator.clipboard.writeText(codeInput.value);
-        button.textContent = 'Đã sao chép';
-        setTimeout(() => { button.textContent = 'Sao chép'; }, 1400);
-      } catch (error) {
-        setImportStatus('Trình duyệt không cho phép sao chép tự động.', 'error');
-      }
-    });
-
-    document.getElementById('run-code').addEventListener('click', () => {
-      const code = codeInput.value.trim();
-      if (!code) {
-        setEditorStatus('Chưa có code để chạy', 'error');
-        previewEmpty.removeAttribute('hidden');
-        preview.removeAttribute('srcdoc');
-        return;
-      }
-      let previewCode = code;
-      if (lastImportedBase && !/<base\b/i.test(previewCode)) {
-        previewCode = previewCode.replace(/<head(\b[^>]*)>/i, '<head$1><base href="' + lastImportedBase.replace(/"/g, '&quot;') + '">');
-      }
-      preview.srcdoc = previewCode;
-      lastPreviewCode = previewCode;
-      previewEmpty.setAttribute('hidden', '');
-      setEditorStatus('Đã chạy bản xem trước', '');
-    });
-
-    document.getElementById('open-preview').addEventListener('click', () => {
-      if (!lastPreviewCode) {
-        document.getElementById('run-code').click();
-        if (!lastPreviewCode) return;
-      }
-      const blob = new Blob([lastPreviewCode], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    });
-
-    try {
-      const savedCode = localStorage.getItem('codeforge-code');
-      if (savedCode) codeInput.value = savedCode;
-    } catch (e) { /* storage có thể bị chặn */ }
-    updateEditorMeta();
-    syncLineScroll();
-  </script>
-
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
-  <script>
-    // Python Trang 1 — giữ nguyên cơ chế Pyodide, output và biểu đồ của bản gốc.
-    (async function () {
-      const rawPy = "# Python Trang 1 Full-Auto\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nprint(\"🐍 [Trang 1] Đang thực thi Python...\")\nx = np.linspace(0, 10, 100)\ny = np.sin(x)\n\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color='#00b0ff', linewidth=2, label='sin(x)')\nplt.title('Trang 1: Đồ thị Hàm Sine')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.legend()\nplt.show()";
-      const pythonOutput = document.getElementById('python-output');
-      const pythonStatusText = document.getElementById('python-status-text');
-      const pythonStatusDot = document.getElementById('python-status-dot');
-
-      function setPythonStatus(text, state) {
-        pythonStatusText.textContent = text;
-        pythonStatusDot.className = 'status-dot' + (state ? ' ' + state : '');
-      }
-
-      function printToScreen(text, isError) {
-        pythonOutput.classList.add('visible');
-        const line = document.createElement('div');
-        line.textContent = text;
-        if (isError) line.style.color = '#ff8298';
-        pythonOutput.appendChild(line);
-      }
-
-      if (!rawPy || !rawPy.trim()) {
-        setPythonStatus('Không có mã Python', '');
-        return;
-      }
-      if (typeof loadPyodide !== 'function') {
-        setPythonStatus('Pyodide chưa tải được', 'error');
-        console.warn('⚠️ Không thể tải thư viện Pyodide. Hãy kiểm tra kết nối mạng để chạy Python.');
-        return;
-      }
-
-      try {
-        console.log('⏳ Đang khởi chạy môi trường Python (Pyodide)...');
-        setPythonStatus('Đang tải Pyodide…', 'busy');
-        if (!window._pyodideInstance) window._pyodideInstance = await loadPyodide();
-
-        window._pyodideInstance.setStdout({ batched: (message) => { console.log(message); printToScreen(message, false); } });
-        window._pyodideInstance.setStderr({ batched: (message) => { console.error(message); printToScreen(message, true); } });
-        window._pyodideInstance.setStdin({ stdin: () => {
-          const value = window.prompt('🐍 Python (P1) yêu cầu nhập dữ liệu (input):');
-          return value !== null ? value : '';
-        }});
-
-        console.log('📦 Đang tự động kiểm tra và tải các thư viện Python được import...');
-        await window._pyodideInstance.loadPackagesFromImports(rawPy);
-        await window._pyodideInstance.runPythonAsync(rawPy);
-
-        if (rawPy.includes('matplotlib')) {
-          try {
-            const imageData = await window._pyodideInstance.runPythonAsync(
-              "import io, base64\n" +
-              "import matplotlib.pyplot as plt\n" +
-              "if plt.get_fignums():\n" +
-              "    buf = io.BytesIO()\n" +
-              "    plt.savefig(buf, format='png', bbox_inches='tight')\n" +
-              "    buf.seek(0)\n" +
-              "    img_str = base64.b64encode(buf.read()).decode('utf-8')\n" +
-              "    plt.close('all')\n" +
-              "    img_str\n" +
-              "else:\n" +
-              "    ''"
-            );
-            if (imageData) {
-              const image = document.createElement('img');
-              image.src = 'data:image/png;base64,' + imageData;
-              image.alt = 'Biểu đồ được tạo bởi Python';
-              pythonOutput.appendChild(image);
-            }
-          } catch (error) { console.error('Lỗi xuất đồ thị:', error); }
-        }
-        setPythonStatus('Python runtime sẵn sàng', '');
-        console.log('✅ Python Trang 1 đã sẵn sàng.');
-      } catch (error) {
-        setPythonStatus('Python gặp lỗi', 'error');
-        console.error('🐍 [Python Error] ' + error.message);
-      }
-    })();
-  </script>
+                            if (rawPy.includes("matplotlib")) {
+                                try {
+                                    const imgData = await window._pyodideInstance.runPythonAsync(
+                                        "import io, base64\n" +
+                                        "import matplotlib.pyplot as plt\n" +
+                                        "if plt.get_fignums():\n" +
+                                        "    buf = io.BytesIO()\n" +
+                                        "    plt.savefig(buf, format='png', bbox_inches='tight')\n" +
+                                        "    buf.seek(0)\n" +
+                                        "    img_str = base64.b64encode(buf.read()).decode('utf-8')\n" +
+                                        "    plt.close('all')\n" +
+                                        "    img_str\n" +
+                                        "else:\n" +
+                                        "    ''"
+                                    );
+                                    if (imgData) {
+                                        let pyContainer = document.getElementById('python-output');
+                                        if (pyContainer) {
+                                            const img = document.createElement('img');
+                                            img.src = 'data:image/png;base64,' + imgData;
+                                            img.style.cssText = 'max-width: 100%; border-radius: 6px; margin-top: 10px; border: 1px solid #3f3f46; display: block;';
+                                            pyContainer.appendChild(img);
+                                        }
+                                    }
+                                } catch(e) { console.error("Lỗi xuất đồ thị:", e); }
+                            }
+                        } catch(err) {
+                            console.error("🐍 [Python Error] " + err.message);
+                        }
+                    } else {
+                        console.warn("⚠️ Không thể tải thư viện Pyodide. Hãy kiểm tra kết nối mạng để chạy Python.");
+                    }
+                }
+            })();
+            </script>
 </body>
 </html>
