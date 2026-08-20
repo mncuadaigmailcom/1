@@ -622,6 +622,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             cursor: pointer;
         }
         .web-code-option input { width: auto; margin-top: 2px; accent-color: #00b0ff; }
+        .web-code-advanced { margin: 10px 0; border: 1px solid #34343d; border-radius: 7px; background: #1b1b21; overflow: hidden; }
+        .web-code-advanced summary { padding: 8px 10px; color: #8fa3b8; font-size: 0.73rem; font-weight: 700; cursor: pointer; user-select: none; }
+        .web-code-advanced-body { padding: 0 10px 10px; }
+        .web-code-advanced-body input { width: 100%; padding: 8px; background: #121217; color: #e1e1e6; border: 1px solid #3b3b45; border-radius: 5px; font-size: 0.75rem; }
+        .web-code-advanced-note { margin-top: 5px; color: #707b86; font-size: 0.66rem; line-height: 1.45; }
         .web-code-warning { margin-top: 12px; padding: 9px 11px; border-radius: 7px; border: 1px solid #6d4c00; background: rgba(255,179,0,0.09); color: #ffd180; font-size: 0.72rem; line-height: 1.5; }
         .web-code-status {
             display: none;
@@ -1153,13 +1158,25 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <input type="checkbox" id="web-code-assets" checked>
                     <span><b>Tải CSS và JavaScript liên kết</b><br>Tự động đưa CSS/JS ngoài vào đúng tab khi máy chủ cho phép.</span>
                 </label>
+                <label class="web-code-option">
+                    <input type="checkbox" id="web-code-idea-fallback" checked>
+                    <span><b>Dựng bản tham khảo nếu mã gốc bị chặn</b><br>Nếu không đọc được source, lấy nội dung công khai và dựng HTML/CSS tham khảo để bạn tìm ý tưởng. Bản này không phải code gốc.</span>
+                </label>
             </div>
+
+            <details class="web-code-advanced">
+                <summary>⚙️ Kết nối nâng cao (Proxy riêng — không bắt buộc)</summary>
+                <div class="web-code-advanced-body">
+                    <input type="url" id="web-code-custom-proxy" placeholder="https://proxy-cua-ban.example/?url={url}" onchange="saveWebCodeCustomProxy()">
+                    <div class="web-code-advanced-note">Dùng <b>{url}</b> tại vị trí cần chèn URL đã mã hoá. Proxy riêng giúp đọc các website công khai khi proxy mặc định bị chặn; không dùng để vượt đăng nhập hoặc quyền truy cập.</div>
+                </div>
+            </details>
 
             <button id="web-code-run-btn" class="btn-code-web" style="width:100%; padding:10px; font-size:0.85rem;" onclick="importCodeFromWebsite()">▶ LẤY CODE & DÁN VÀO EDITOR</button>
             <div id="web-code-status" class="web-code-status" role="status" aria-live="polite"></div>
 
             <div class="web-code-warning">
-                ⚠️ Code hiện tại của trang được chọn sẽ được thay thế. Chỉ nhập website bạn sở hữu hoặc tin tưởng; JavaScript của website có thể được chạy trong khung Kết quả. Một số website chặn đọc mã nguồn hoặc cần đăng nhập nên có thể không nhập được đầy đủ.
+                ⚠️ Code hiện tại của trang được chọn sẽ được thay thế. Chỉ nhập website công khai mà bạn sở hữu, được phép sử dụng hoặc tin tưởng; JavaScript của website có thể được chạy trong khung Kết quả. Tính năng không vượt đăng nhập, paywall, CAPTCHA, chống bot hoặc lấy code máy chủ/database.
             </div>
         </div>
     </div>
@@ -3774,7 +3791,9 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
 
             if (show) {
                 const pageSelect = document.getElementById('web-code-page-select');
+                const customProxyInput = document.getElementById('web-code-custom-proxy');
                 if (pageSelect) pageSelect.value = activeEditPage;
+                if (customProxyInput) customProxyInput.value = localStorage.getItem('codespace_web_code_custom_proxy') || '';
                 setWebCodeStatus('');
                 modal.classList.add('active');
                 setTimeout(() => {
@@ -3790,6 +3809,25 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
                 }
                 modal.classList.remove('active');
             }
+        }
+
+        function saveWebCodeCustomProxy() {
+            const input = document.getElementById('web-code-custom-proxy');
+            const value = input ? input.value.trim() : '';
+            if (value && !/^https?:\/\//i.test(value)) {
+                setWebCodeStatus('⚠️ Proxy riêng phải bắt đầu bằng http:// hoặc https://.', 'error');
+                return false;
+            }
+            safeSetLocalStorage('codespace_web_code_custom_proxy', value);
+            return true;
+        }
+
+        function buildCustomWebCodeProxyUrl(targetUrl) {
+            const input = document.getElementById('web-code-custom-proxy');
+            const template = (input ? input.value : localStorage.getItem('codespace_web_code_custom_proxy') || '').trim();
+            if (!template || !/^https?:\/\//i.test(template)) return '';
+            const encodedUrl = encodeURIComponent(targetUrl);
+            return template.includes('{url}') ? template.replace(/\{url\}/g, encodedUrl) : template + encodedUrl;
         }
 
         function resetWebCodeRunButton() {
@@ -3856,11 +3894,14 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
         }
 
         function fetchWebTextFromFirstProxy(targetUrl, signal) {
+            const customProxyUrl = buildCustomWebCodeProxyUrl(targetUrl);
             const proxyUrls = [
+                customProxyUrl,
                 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
                 'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl),
-                'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl)
-            ];
+                'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl),
+                'https://cors.isomorphic-git.org/' + targetUrl
+            ].filter(Boolean);
 
             return new Promise((resolve, reject) => {
                 let finished = 0;
@@ -3974,6 +4015,140 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
                 if (element.tagName === 'LINK' && /^(?:canonical|alternate)$/i.test(element.getAttribute('rel') || '')) return false;
                 return true;
             }).map(element => element.outerHTML).join('\n');
+        }
+
+        function safeWebsiteIdeaUrl(value, baseUrl) {
+            try {
+                const parsed = new URL(value, baseUrl);
+                return ['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol) ? parsed.href : '#';
+            } catch (e) {
+                return '#';
+            }
+        }
+
+        function renderWebsiteIdeaInline(markdown, baseUrl) {
+            const tokens = [];
+            const addToken = html => {
+                const token = '%%WEB_IDEA_TOKEN_' + tokens.length + '%%';
+                tokens.push({ token: token, html: html });
+                return token;
+            };
+            let text = markdown || '';
+            text = text.replace(/!\[([^\]]*)\]\(([^\s\)]+)(?:\s+"[^"]*")?\)/g, (match, alt, url) => {
+                const safeUrl = safeWebsiteIdeaUrl(url, baseUrl);
+                return addToken('<img src="' + escapeHtml(safeUrl) + '" alt="' + escapeHtml(alt) + '" loading="lazy">');
+            });
+            text = text.replace(/\[([^\]]+)\]\(([^\s\)]+)(?:\s+"[^"]*")?\)/g, (match, label, url) => {
+                const safeUrl = safeWebsiteIdeaUrl(url, baseUrl);
+                return addToken('<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + '</a>');
+            });
+            text = text.replace(/`([^`]+)`/g, (match, code) => addToken('<code>' + escapeHtml(code) + '</code>'));
+            text = escapeHtml(text)
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/__([^_]+)__/g, '<strong>$1</strong>')
+                .replace(/(^|\s)\*([^*]+)\*/g, '$1<em>$2</em>');
+            tokens.forEach(item => { text = text.split(item.token).join(item.html); });
+            return text;
+        }
+
+        function markdownToWebsiteIdeaHtml(markdown, sourceUrl) {
+            let content = markdown || '';
+            const contentMarker = content.indexOf('Markdown Content:');
+            if (contentMarker !== -1) content = content.slice(contentMarker + 'Markdown Content:'.length);
+            const lines = content.replace(/\r\n/g, '\n').split('\n');
+            const html = [];
+            let inCode = false;
+            let codeLanguage = '';
+            let codeLines = [];
+            let listType = '';
+
+            const closeList = () => {
+                if (listType) {
+                    html.push('</' + listType + '>');
+                    listType = '';
+                }
+            };
+
+            lines.forEach(line => {
+                const fence = line.match(/^\s*```\s*([\w+-]*)/);
+                if (fence) {
+                    closeList();
+                    if (!inCode) {
+                        inCode = true;
+                        codeLanguage = fence[1] || '';
+                        codeLines = [];
+                    } else {
+                        html.push('<pre><code' + (codeLanguage ? ' data-language="' + escapeHtml(codeLanguage) + '"' : '') + '>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+                        inCode = false;
+                    }
+                    return;
+                }
+                if (inCode) {
+                    codeLines.push(line);
+                    return;
+                }
+
+                const heading = line.match(/^\s*(#{1,6})\s+(.+)$/);
+                if (heading) {
+                    closeList();
+                    const level = heading[1].length;
+                    html.push('<h' + level + '>' + renderWebsiteIdeaInline(heading[2], sourceUrl) + '</h' + level + '>');
+                    return;
+                }
+                const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+                const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+                if (unordered || ordered) {
+                    const neededType = unordered ? 'ul' : 'ol';
+                    if (listType !== neededType) {
+                        closeList();
+                        listType = neededType;
+                        html.push('<' + listType + '>');
+                    }
+                    html.push('<li>' + renderWebsiteIdeaInline((unordered || ordered)[1], sourceUrl) + '</li>');
+                    return;
+                }
+                closeList();
+                if (/^\s*(?:---+|___+|\*\*\*+)\s*$/.test(line)) {
+                    html.push('<hr>');
+                } else if (/^\s*>\s?/.test(line)) {
+                    html.push('<blockquote>' + renderWebsiteIdeaInline(line.replace(/^\s*>\s?/, ''), sourceUrl) + '</blockquote>');
+                } else if (line.trim()) {
+                    html.push('<p>' + renderWebsiteIdeaInline(line.trim(), sourceUrl) + '</p>');
+                }
+            });
+            closeList();
+            if (inCode) html.push('<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+            return html.join('\n');
+        }
+
+        async function prepareWebsiteIdeaFallback(sourceUrl, signal) {
+            setWebCodeStatus('🧭 Source gốc bị chặn. Đang lấy nội dung công khai để dựng bản tham khảo...');
+            const readerUrl = 'https://r.jina.ai/' + sourceUrl;
+            const result = await fetchWebsiteText(readerUrl, signal, WEB_CODE_MAX_MAIN_SIZE);
+            const markdown = result.text || '';
+            if (markdown.length < 40) throw new Error('Không lấy được nội dung công khai để dựng bản tham khảo.');
+            const renderedContent = markdownToWebsiteIdeaHtml(markdown, sourceUrl);
+            const htmlCode = `<main class="web-idea-page">
+    <div class="web-idea-notice">💡 BẢN THAM KHẢO Ý TƯỞNG — được dựng từ nội dung công khai, không phải mã nguồn gốc của website.</div>
+    <div class="web-idea-source">Nguồn tham khảo: <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceUrl)}</a></div>
+    <article class="web-idea-content">${renderedContent}</article>
+</main>`;
+            const cssCode = `.web-idea-page { --idea-accent:#00b0ff; max-width:960px; margin:0 auto; padding:32px 22px 60px; color:#e8edf2; background:#101419; font-family:Inter,system-ui,-apple-system,sans-serif; line-height:1.7; min-height:100vh; }
+.web-idea-notice { padding:12px 15px; margin-bottom:10px; border:1px solid #866800; border-radius:9px; background:#2b260f; color:#ffe082; font-size:13px; font-weight:700; }
+.web-idea-source { margin-bottom:28px; color:#82909d; font-size:12px; word-break:break-all; }
+.web-idea-source a,.web-idea-content a { color:#4fc3f7; }
+.web-idea-content h1,.web-idea-content h2,.web-idea-content h3 { color:#fff; line-height:1.25; margin:1.2em 0 .5em; }
+.web-idea-content h1 { font-size:clamp(28px,5vw,46px); }
+.web-idea-content h2 { font-size:clamp(22px,4vw,32px); border-bottom:1px solid #2b343d; padding-bottom:8px; }
+.web-idea-content p { margin:10px 0; }
+.web-idea-content img { display:block; max-width:100%; height:auto; margin:20px auto; border-radius:10px; }
+.web-idea-content ul,.web-idea-content ol { padding-left:24px; margin:10px 0; }
+.web-idea-content blockquote { margin:16px 0; padding:10px 16px; border-left:4px solid var(--idea-accent); background:#182029; color:#bbc7d2; }
+.web-idea-content pre { overflow:auto; padding:14px; border:1px solid #2a3540; border-radius:8px; background:#080b0e; color:#b9f6ca; }
+.web-idea-content code { padding:2px 5px; border-radius:4px; background:#202830; font-family:ui-monospace,monospace; }
+.web-idea-content hr { border:0; border-top:1px solid #2b343d; margin:28px 0; }
+body { margin:0; background:#101419; }`;
+            return { html: htmlCode, css: cssCode, js: '', loadedCss: 0, skippedCss: 0, loadedJs: 0, skippedJs: 0, ideaFallback: true };
         }
 
         async function prepareWebsiteCode(rawHtml, sourceUrl, includeAssets, signal) {
@@ -4101,6 +4276,7 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
             const input = document.getElementById('web-code-url');
             const pageSelect = document.getElementById('web-code-page-select');
             const assetsCheckbox = document.getElementById('web-code-assets');
+            const ideaFallbackCheckbox = document.getElementById('web-code-idea-fallback');
             const button = document.getElementById('web-code-run-btn');
 
             let sourceUrl;
@@ -4109,6 +4285,7 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
                 setWebCodeStatus('❌ ' + error.message, 'error');
                 return;
             }
+            if (!saveWebCodeCustomProxy()) return;
 
             const targetPage = pageSelect ? pageSelect.value : activeEditPage;
             if (!confirm('Code HTML/CSS/JS hiện tại của ' + (targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1') + ' sẽ được thay thế bằng code từ:\n\n' + sourceUrl + '\n\nBạn có muốn tiếp tục?')) return;
@@ -4122,15 +4299,26 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
             setWebCodeStatus('🌐 Đang kết nối và đọc mã nguồn website...');
 
             try {
-                const sourceResult = await fetchWebsiteText(sourceUrl, webCodeAbortController.signal, WEB_CODE_MAX_MAIN_SIZE);
-                const text = sourceResult.text;
-                if (!/(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]|<(?:div|main|section|article|script|style)[\s>])/i.test(text)) {
-                    throw new Error('Link không trả về mã HTML hợp lệ. Website có thể đang chặn truy cập hoặc yêu cầu đăng nhập.');
+                let prepared;
+                let sourceReadError = null;
+                try {
+                    const sourceResult = await fetchWebsiteText(sourceUrl, webCodeAbortController.signal, WEB_CODE_MAX_MAIN_SIZE);
+                    const text = sourceResult.text;
+                    if (!/(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]|<(?:div|main|section|article|script|style)[\s>])/i.test(text)) {
+                        throw new Error('Link không trả về mã HTML hợp lệ. Website có thể đang chặn truy cập hoặc yêu cầu đăng nhập.');
+                    }
+                    setWebCodeStatus('🧩 Đã nhận HTML. Đang phân tích và tách code...');
+                    const effectiveSourceUrl = sourceResult.responseUrl || sourceUrl;
+                    prepared = await prepareWebsiteCode(text, effectiveSourceUrl, !!(assetsCheckbox && assetsCheckbox.checked), webCodeAbortController.signal);
+                } catch (error) {
+                    if (error && error.name === 'AbortError') throw error;
+                    sourceReadError = error;
                 }
 
-                setWebCodeStatus('🧩 Đã nhận HTML. Đang phân tích và tách code...');
-                const effectiveSourceUrl = sourceResult.responseUrl || sourceUrl;
-                const prepared = await prepareWebsiteCode(text, effectiveSourceUrl, !!(assetsCheckbox && assetsCheckbox.checked), webCodeAbortController.signal);
+                if (!prepared) {
+                    if (!(ideaFallbackCheckbox && ideaFallbackCheckbox.checked)) throw sourceReadError || new Error('Không đọc được mã nguồn website.');
+                    prepared = await prepareWebsiteIdeaFallback(sourceUrl, webCodeAbortController.signal);
+                }
 
                 if (targetPage === 'p2' && !isWeb2Enabled) toggleWeb2Feature(true);
                 setCode(targetPage, 'html', prepared.html);
@@ -4145,11 +4333,12 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
                 runCode();
 
                 const notes = [];
+                if (prepared.ideaFallback) notes.push('Đây là bản tham khảo dựng từ nội dung công khai, không phải source gốc');
                 if (prepared.skippedCss) notes.push(prepared.skippedCss + ' CSS ngoài được giữ dưới dạng link');
                 if (prepared.skippedJs) notes.push(prepared.skippedJs + ' JavaScript ngoài được giữ dưới dạng link');
-                const summary = `✅ Đã dán code vào ${targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1'}!\nHTML: ${prepared.html.length.toLocaleString()} ký tự • CSS: ${prepared.css.length.toLocaleString()} • JS: ${prepared.js.length.toLocaleString()}${notes.length ? '\n' + notes.join(' • ') : ''}`;
+                const summary = `${prepared.ideaFallback ? '💡 Đã dựng bản tham khảo' : '✅ Đã dán code'} vào ${targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1'}!\nHTML: ${prepared.html.length.toLocaleString()} ký tự • CSS: ${prepared.css.length.toLocaleString()} • JS: ${prepared.js.length.toLocaleString()}${notes.length ? '\n' + notes.join(' • ') : ''}`;
                 setWebCodeStatus(summary, 'success');
-                showAutoPasteToast('🌐 Đã nhập code website vào HTML/CSS/JS!');
+                showAutoPasteToast(prepared.ideaFallback ? '💡 Đã tạo bản HTML/CSS tham khảo từ website!' : '🌐 Đã nhập code website vào HTML/CSS/JS!');
                 setTimeout(() => toggleWebCodeModal(false), 1400);
             } catch (error) {
                 if (error && error.name === 'AbortError') {
