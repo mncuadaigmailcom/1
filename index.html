@@ -1,111 +1,409 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Space - Trang 1</title>
 <style>
- .fake-ad { background:#fff3cd; color:#856404; border:1px solid #ffeeba; padding:12px; margin:10px auto; border-radius:6px; text-align:center; font-family:sans-serif; position:relative; z-index:99999; display:flex; flex-direction:column; justify-content:center; align-items:center; } .fake-ad-tag { position:absolute; top:2px; left:5px; font-size:9px; background:#ccc; color:#fff; padding:1px 3px; border-radius:2px; } .fake-ad-title { font-size:13px; display:block; margin-bottom:4px; font-weight:bold; } .fake-ad-close { position:absolute; top:4px; right:6px; background:none; border:none; font-weight:bold; cursor:pointer; } .video-ad-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); color:white; z-index:99999999; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:sans-serif; padding:20px; text-align:center; } .video-box { width:100%; max-width:320px; height:180px; background:#000; display:flex; justify-content:center; align-items:center; border:2px solid #00b0ff; margin-bottom:15px; border-radius:6px; color:#00b0ff; font-weight:bold; } .video-timer-text { font-size:14px; margin-bottom:15px; } .video-btn { padding:10px 20px; background:#00e676; border:none; color:#052e16; font-weight:bold; border-radius:4px; cursor:pointer; } .video-btn:disabled { background:#3a3a40!important; color:#8e8e93!important; cursor:not-allowed!important; opacity:0.6; }  .fake-ad { width: calc(100% - 20px); } 
-body { background: #111; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: sans-serif; }
-.card { background: #222; padding: 25px; border-radius: 8px; text-align: center; border: 1px solid #00b0ff; box-shadow: 0 4px 15px rgba(0,176,255,0.2); width: 90%; max-width: 400px; margin: 20px; }
+ .fake-ad { background:#fff3cd; color:#856404; border:1px solid #ffeeba; padding:12px; margin:10px auto; border-radius:6px; text-align:center; font-family:sans-serif; position:relative; z-index:99999; display:flex; flex-direction:column; justify-content:center; align-items:center; } .fake-ad-tag { position:absolute; top:2px; left:5px; font-size:9px; background:#ccc; color:#fff; padding:1px 3px; border-radius:2px; } .fake-ad-title { font-size:13px; display:block; margin-bottom:4px; font-weight:bold; } .fake-ad-close { position:absolute; top:4px; right:6px; background:none; border:none; font-weight:bold; cursor:pointer; } .video-ad-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.96); color:white; z-index:99999999; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:sans-serif; padding:20px; text-align:center; } .video-box { width:100%; max-width:320px; height:180px; background:#000; display:flex; justify-content:center; align-items:center; border:2px solid #00b0ff; margin-bottom:15px; border-radius:6px; color:#00b0ff; font-weight:bold; } .video-timer-text { font-size:14px; margin-bottom:15px; } .video-btn { padding:10px 20px; background:#00e676; border:none; color:#052e16; font-weight:bold; border-radius:4px; cursor:pointer; } .video-btn:disabled { background:#3a3a40!important; color:#8e8e93!important; cursor:not-allowed!important; opacity:0.6; } .fake-ad { width: calc(100% - 20px); }
+ body { background:#111; color:#fff; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; margin:0; padding:20px 0; font-family:sans-serif; }
+ .card { background:#222; padding:25px; border-radius:8px; text-align:center; border:1px solid #00b0ff; box-shadow:0 4px 15px rgba(0,176,255,0.2); width:90%; max-width:520px; margin:20px; }
+ .card h1 { margin-top:0; }
+ .card a { color:#62d2ff; }
+ .feature-button { border:1px solid #00e676; border-radius:5px; padding:10px 16px; color:#052e16; background:#00e676; font-weight:bold; cursor:pointer; }
+ .feature-button:hover { background:#39ff8e; }
+ .feature-button.secondary { color:#e1e1e6; background:#29292e; border-color:#424242; }
+ .feature-button.secondary:hover { background:#38383d; border-color:#00b0ff; }
+ .web-importer { width:min(1100px, 94%); margin:0 auto 20px; padding:20px; border:1px solid #00b0ff; border-radius:10px; background:#1a1a1e; box-shadow:0 4px 18px rgba(0,176,255,.18); text-align:left; }
+ .web-importer[hidden] { display:none; }
+ .web-importer h2 { margin:0 0 6px; color:#62d2ff; font-size:19px; }
+ .web-importer p { margin:0 0 15px; color:#aeb7c2; font-size:13px; line-height:1.5; }
+ .importer-fields { display:grid; grid-template-columns:minmax(0,1fr) 220px auto; gap:10px; align-items:end; }
+ .importer-field { display:flex; flex-direction:column; gap:6px; }
+ .importer-field label { color:#cfd8dc; font-size:12px; font-weight:bold; }
+ .importer-field input, .importer-field select { width:100%; height:40px; box-sizing:border-box; padding:0 10px; border:1px solid #424242; border-radius:5px; outline:none; color:#fff; background:#111; }
+ .importer-field input:focus, .importer-field select:focus { border-color:#00b0ff; box-shadow:0 0 0 3px rgba(0,176,255,.14); }
+ .importer-status { min-height:20px; margin-top:11px; font-size:12px; color:#9aa4ad; }
+ .importer-status.success { color:#69f0ae; }
+ .importer-status.error { color:#ff8a80; }
+ .importer-status.loading { color:#ffd180; }
+ .code-studio { width:min(1100px, 94%); margin:0 auto 20px; border:1px solid #29292e; border-radius:10px; overflow:hidden; background:#1e1e1e; box-shadow:0 4px 18px rgba(0,0,0,.28); }
+ .code-studio-header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; background:#1a1a1e; border-bottom:1px solid #29292e; }
+ .code-studio-title { color:#e1e1e6; font-weight:bold; font-size:14px; }
+ .code-studio-title small { display:block; margin-top:3px; color:#828282; font-size:11px; font-weight:normal; }
+ .code-tabs { display:flex; gap:5px; padding:8px 10px 0; background:#1a1a1e; }
+ .code-tab { border:1px solid #424242; border-bottom:none; border-radius:5px 5px 0 0; padding:7px 13px; color:#aeb7c2; background:#29292e; cursor:pointer; font-size:12px; font-weight:bold; }
+ .code-tab.active { color:#fff; background:#00b0ff; border-color:#00b0ff; }
+ .code-editor { display:none; width:100%; min-height:230px; box-sizing:border-box; resize:vertical; padding:14px; border:0; outline:none; color:#d6f3ff; background:#111; font:13px/1.55 "SFMono-Regular",Consolas,"Liberation Mono",monospace; tab-size:2; }
+ .code-editor.active { display:block; }
+ .code-studio-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px; background:#1a1a1e; border-top:1px solid #29292e; }
+ .code-meta { color:#828282; font-size:11px; }
+ .code-actions { display:flex; gap:7px; }
+ .preview-wrap { display:none; padding:12px; background:#111; border-top:1px solid #29292e; }
+ .preview-wrap.open { display:block; }
+ .preview-wrap iframe { width:100%; height:360px; border:1px solid #424242; border-radius:6px; background:#fff; }
+ .notice { max-width:1100px; margin:0 auto 10px; color:#818b95; font-size:11px; text-align:center; }
+ @media (max-width:760px) { .importer-fields { grid-template-columns:1fr; } .importer-fields .feature-button { width:100%; } .code-studio-header { align-items:flex-start; flex-direction:column; } .code-actions { width:100%; } .code-actions button { flex:1; } }
 </style>
-<script>(function() { const origLog = console.log; const origErr = console.error; const origWarn = console.warn; console.log = function(...args) { window.parent.postMessage({ type: 'log', data: args.join(' ') }, '*'); origLog.apply(console, args); }; console.error = function(...args) { window.parent.postMessage({ type: 'error', data: args.join(' ') }, '*'); origErr.apply(console, args); }; console.warn = function(...args) { window.parent.postMessage({ type: 'warn', data: args.join(' ') }, '*'); origWarn.apply(console, args); }; window.onerror = function(m, s, l) { window.parent.postMessage({ type: 'error', data: m + " (Dòng " + l + ")" }, '*'); }; })();</script>
+<script>
+(function() {
+    const origLog = console.log;
+    const origErr = console.error;
+    const origWarn = console.warn;
+    const send = (type, args) => { try { window.parent.postMessage({ type:type, data:args.join(' ') }, '*'); } catch (e) {} };
+    console.log = function(...args) { send('log', args); origLog.apply(console, args); };
+    console.error = function(...args) { send('error', args); origErr.apply(console, args); };
+    console.warn = function(...args) { send('warn', args); origWarn.apply(console, args); };
+    window.onerror = function(m, s, l) { send('error', [m + ' (Dòng ' + l + ')']); };
+})();
+</script>
 </head>
 <body>
 <div class="card">
     <h1>Giao diện Trang 1 ✨</h1>
     <p>Trình soạn thảo VS Code với bộ HTML/CSS/JS/Python Trang 1 độc lập!</p>
     <a href="https://google.com">Link Thử Nhiệm</a>
+    <div style="margin-top:18px;">
+        <button id="toggle-web-importer" class="feature-button" type="button" aria-expanded="false">🌐 Nhập code từ website</button>
+    </div>
 </div>
+
+<section id="web-importer" class="web-importer" hidden aria-labelledby="web-importer-title">
+    <h2 id="web-importer-title">🌐 Nhập mã nguồn từ website</h2>
+    <p>Nhập đường dẫn, chọn loại code rồi bấm chạy. Code sẽ được tách vào các ô HTML, CSS và JS bên dưới. Code cũ chỉ bị thay thế sau khi bạn xác nhận.</p>
+    <div class="importer-fields">
+        <div class="importer-field">
+            <label for="website-url">Link trang web</label>
+            <input id="website-url" type="url" placeholder="https://example.com" autocomplete="url">
+        </div>
+        <div class="importer-field">
+            <label for="website-format">Loại code muốn nhập</label>
+            <select id="website-format">
+                <option value="html">Chỉ HTML</option>
+                <option value="full" selected>HTML + CSS + JS</option>
+            </select>
+        </div>
+        <button id="run-web-import" class="feature-button" type="button">▶ Chạy &amp; dán code</button>
+    </div>
+    <div id="web-import-status" class="importer-status" role="status" aria-live="polite"></div>
+</section>
+
+<section class="code-studio" aria-label="Trình nhập code HTML CSS JavaScript">
+    <div class="code-studio-header">
+        <div class="code-studio-title">🧩 Khu vực nhập code web <small>HTML / CSS / JavaScript được giữ riêng để dễ chỉnh sửa</small></div>
+        <button id="toggle-web-preview" class="feature-button secondary" type="button">👁 Xem trước</button>
+    </div>
+    <div class="code-tabs" role="tablist">
+        <button class="code-tab active" type="button" data-code-tab="html" role="tab">HTML</button>
+        <button class="code-tab" type="button" data-code-tab="css" role="tab">CSS</button>
+        <button class="code-tab" type="button" data-code-tab="js" role="tab">JS</button>
+    </div>
+    <textarea id="code-html" class="code-editor active" data-code-editor="html" spellcheck="false" aria-label="Code HTML"><div class="card">
+    <h1>Giao diện Trang 1 ✨</h1>
+    <p>Code HTML của bạn sẽ xuất hiện ở đây.</p>
+</div></textarea>
+    <textarea id="code-css" class="code-editor" data-code-editor="css" spellcheck="false" aria-label="Code CSS">body { background: #111; color: #fff; font-family: sans-serif; }
+.card { padding: 25px; border: 1px solid #00b0ff; border-radius: 8px; }</textarea>
+    <textarea id="code-js" class="code-editor" data-code-editor="js" spellcheck="false" aria-label="Code JavaScript">console.log('JavaScript của trang web đang hoạt động.');</textarea>
+    <div class="code-studio-footer">
+        <span id="code-meta" class="code-meta">HTML · 0 dòng · 0 ký tự</span>
+        <div class="code-actions">
+            <button id="clear-web-code" class="feature-button secondary" type="button">Xóa code</button>
+            <button id="run-web-code" class="feature-button" type="button">▶ Chạy code</button>
+        </div>
+    </div>
+    <div id="web-preview-wrap" class="preview-wrap">
+        <iframe id="web-preview" title="Xem trước code website" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </div>
+</section>
+<p class="notice">Lưu ý: website yêu cầu đăng nhập hoặc chặn CORS có thể không cho phép lấy mã nguồn trực tiếp. Công cụ sẽ thử kết nối dự phòng và thông báo rõ lỗi.</p>
+
+<script>
+(function() {
+    const importer = document.getElementById('web-importer');
+    const toggleImporter = document.getElementById('toggle-web-importer');
+    const urlInput = document.getElementById('website-url');
+    const formatInput = document.getElementById('website-format');
+    const importButton = document.getElementById('run-web-import');
+    const importStatus = document.getElementById('web-import-status');
+    const preview = document.getElementById('web-preview');
+    const previewWrap = document.getElementById('web-preview-wrap');
+    const editors = {
+        html: document.getElementById('code-html'),
+        css: document.getElementById('code-css'),
+        js: document.getElementById('code-js')
+    };
+    const MAX_PAGE_SIZE = 2500000;
+    const MAX_ASSET_SIZE = 700000;
+    let activeTab = 'html';
+
+    function setStatus(text, state) {
+        importStatus.textContent = text || '';
+        importStatus.className = 'importer-status' + (state ? ' ' + state : '');
+    }
+
+    function validUrl(value) {
+        const url = new URL(value.trim());
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Chỉ hỗ trợ link http:// hoặc https://.');
+        return url.href;
+    }
+
+    async function fetchText(target, limit) {
+        limit = limit || MAX_PAGE_SIZE;
+        const attempts = [
+            { label:'kết nối trực tiếp', url:target },
+            { label:'kết nối dự phòng', url:'https://api.allorigins.win/raw?url=' + encodeURIComponent(target) }
+        ];
+        let lastError = new Error('Không thể tải dữ liệu.');
+        for (const attempt of attempts) {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 18000);
+                const response = await fetch(attempt.url, { signal:controller.signal, cache:'no-store', headers:{ Accept:'text/html,text/css,application/javascript,*/*' } });
+                clearTimeout(timeout);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const length = Number(response.headers.get('content-length') || 0);
+                if (length > limit) throw new Error('Nội dung vượt quá giới hạn an toàn.');
+                const text = await response.text();
+                if (!text.trim()) throw new Error('Phản hồi trống.');
+                if (text.length > limit) throw new Error('Nội dung vượt quá giới hạn an toàn.');
+                return { text:text, method:attempt.label };
+            } catch (error) {
+                lastError = error.name === 'AbortError' ? new Error('Kết nối quá thời gian chờ.') : error;
+            }
+        }
+        throw lastError;
+    }
+
+    function absoluteUrl(value, base) {
+        try { return new URL(value, base).href; } catch (e) { return value; }
+    }
+
+    function rewriteHtmlAssetUrls(body, base) {
+        body.querySelectorAll('[src]').forEach(node => {
+            const value = node.getAttribute('src');
+            if (value && !/^(data:|blob:|https?:|#|javascript:)/i.test(value)) node.setAttribute('src', absoluteUrl(value, base));
+        });
+        body.querySelectorAll('[href]').forEach(node => {
+            const value = node.getAttribute('href');
+            if (value && !/^(data:|blob:|https?:|#|javascript:|mailto:)/i.test(value)) node.setAttribute('href', absoluteUrl(value, base));
+        });
+    }
+
+    function rewriteCssAssetUrls(css, base) {
+        return css.replace(/url\(\s*(["']?)(?!data:|blob:|https?:|#)([^"')]+)\1\s*\)/gi, function(match, quote, value) {
+            return 'url(' + quote + absoluteUrl(value.trim(), base) + quote + ')';
+        });
+    }
+
+    async function collectCss(doc, base) {
+        const chunks = [];
+        doc.querySelectorAll('style').forEach(style => {
+            if (style.textContent.trim()) chunks.push('/* CSS inline */\n' + rewriteCssAssetUrls(style.textContent, base));
+        });
+        const links = Array.from(doc.querySelectorAll('link[rel~="stylesheet"][href]'));
+        const results = await Promise.all(links.map(async link => {
+            const href = absoluteUrl(link.getAttribute('href'), base);
+            try {
+                const result = await fetchText(href, MAX_ASSET_SIZE);
+                return '/* CSS từ ' + href + ' */\n' + rewriteCssAssetUrls(result.text, href);
+            } catch (error) {
+                return '/* Không thể nhúng CSS tự động: ' + href + ' */\n@import url("' + href.replace(/"/g, '%22') + '");';
+            }
+        }));
+        return chunks.concat(results).join('\n\n');
+    }
+
+    async function collectJs(doc, base) {
+        const chunks = [];
+        const scripts = Array.from(doc.querySelectorAll('script'));
+        for (const script of scripts) {
+            const type = (script.getAttribute('type') || '').toLowerCase();
+            if (type === 'application/ld+json' || type === 'application/json') continue;
+            const src = script.getAttribute('src');
+            if (src) {
+                const href = absoluteUrl(src, base);
+                try {
+                    const result = await fetchText(href, MAX_ASSET_SIZE);
+                    chunks.push('// JavaScript từ ' + href + '\n' + result.text);
+                } catch (error) {
+                    chunks.push('// Không thể nhúng JavaScript tự động: ' + href + '\n// Giữ lại đường dẫn để bạn xử lý thủ công.');
+                }
+            } else if (script.textContent.trim()) {
+                chunks.push('// JavaScript inline\n' + script.textContent);
+            }
+        }
+        return chunks.join('\n\n');
+    }
+
+    function cleanHtml(doc, base) {
+        const body = doc.body ? doc.body.cloneNode(true) : doc.documentElement.cloneNode(true);
+        body.querySelectorAll('script, style, link[rel~="stylesheet"]').forEach(node => node.remove());
+        body.querySelectorAll('#video-ad, .fake-ad').forEach(node => node.remove());
+        rewriteHtmlAssetUrls(body, base);
+        return body.innerHTML.trim();
+    }
+
+    async function importWebsite(pageUrl, format) {
+        const page = await fetchText(pageUrl, MAX_PAGE_SIZE);
+        const doc = new DOMParser().parseFromString(page.text, 'text/html');
+        if (!doc || !doc.documentElement) throw new Error('Trang không trả về HTML hợp lệ.');
+        const html = cleanHtml(doc, pageUrl);
+        if (format === 'html') return { html:html, css:null, js:null, method:page.method };
+        const css = await collectCss(doc, pageUrl);
+        const js = await collectJs(doc, pageUrl);
+        return { html:html, css:css, js:js, method:page.method };
+    }
+
+    function hasExistingCode() {
+        return Object.values(editors).some(editor => editor.value.trim());
+    }
+
+    function applyImportedCode(result, format) {
+        if (hasExistingCode() && !window.confirm('Code hiện tại sẽ được thay thế ở phần bạn chọn. Bạn có muốn tiếp tục không?')) return false;
+        editors.html.value = result.html || '';
+        if (format === 'full') {
+            editors.css.value = result.css || '';
+            editors.js.value = result.js || '';
+        }
+        updateMeta();
+        try {
+            localStorage.setItem('codespace_web_html', editors.html.value);
+            if (format === 'full') {
+                localStorage.setItem('codespace_web_css', editors.css.value);
+                localStorage.setItem('codespace_web_js', editors.js.value);
+            }
+        } catch (e) {}
+        showTab('html');
+        return true;
+    }
+
+    function escapeScriptEnd(value) {
+        return value.replace(/<\/script/gi, '<\\/script');
+    }
+
+    function buildPreviewSource() {
+        return '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + escapeScriptEnd(editors.css.value) + '</style></head><body>' + editors.html.value + '<script>' + escapeScriptEnd(editors.js.value) + '<\\/script></body></html>';
+    }
+
+    function runPreview() {
+        preview.srcdoc = buildPreviewSource();
+        previewWrap.classList.add('open');
+    }
+
+    function updateMeta() {
+        const editor = editors[activeTab];
+        const lines = editor.value ? editor.value.split('\n').length : 0;
+        document.getElementById('code-meta').textContent = activeTab.toUpperCase() + ' · ' + lines + ' dòng · ' + editor.value.length.toLocaleString('vi-VN') + ' ký tự';
+    }
+
+    function showTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.code-tab').forEach(button => button.classList.toggle('active', button.dataset.codeTab === tab));
+        Object.keys(editors).forEach(key => editors[key].classList.toggle('active', key === tab));
+        updateMeta();
+    }
+
+    toggleImporter.addEventListener('click', () => {
+        const opening = importer.hasAttribute('hidden');
+        if (opening) importer.removeAttribute('hidden'); else importer.setAttribute('hidden', '');
+        toggleImporter.setAttribute('aria-expanded', String(opening));
+        toggleImporter.textContent = opening ? '− Đóng nhập code web' : '🌐 Nhập code từ website';
+        if (opening) urlInput.focus();
+    });
+
+    document.querySelectorAll('.code-tab').forEach(button => button.addEventListener('click', () => showTab(button.dataset.codeTab)));
+    Object.values(editors).forEach(editor => editor.addEventListener('input', updateMeta));
+    urlInput.addEventListener('keydown', event => { if (event.key === 'Enter') importButton.click(); });
+
+    importButton.addEventListener('click', async () => {
+        let pageUrl;
+        try { pageUrl = validUrl(urlInput.value); }
+        catch (error) { setStatus(error.message, 'error'); urlInput.focus(); return; }
+        importButton.disabled = true;
+        setStatus('Đang tải và phân tích mã nguồn website…', 'loading');
+        try {
+            const result = await importWebsite(pageUrl, formatInput.value);
+            if (applyImportedCode(result, formatInput.value)) {
+                const detail = formatInput.value === 'full' ? ' HTML, CSS và JS đã được tách vào editor.' : ' HTML đã được đưa vào editor, CSS/JS cũ được giữ nguyên.';
+                setStatus('✅ Đã dán code từ ' + result.method + '.' + detail, 'success');
+                runPreview();
+            } else {
+                setStatus('Đã hủy, code cũ vẫn được giữ nguyên.', '');
+            }
+        } catch (error) {
+            setStatus('❌ Không thể lấy mã nguồn: ' + error.message, 'error');
+        } finally { importButton.disabled = false; }
+    });
+
+    document.getElementById('run-web-code').addEventListener('click', runPreview);
+    document.getElementById('toggle-web-preview').addEventListener('click', () => {
+        previewWrap.classList.toggle('open');
+        if (previewWrap.classList.contains('open')) runPreview();
+    });
+    document.getElementById('clear-web-code').addEventListener('click', () => {
+        if (!window.confirm('Bạn có chắc muốn xóa code HTML, CSS và JS không?')) return;
+        Object.values(editors).forEach(editor => editor.value = '');
+        preview.removeAttribute('srcdoc');
+        previewWrap.classList.remove('open');
+        updateMeta();
+    });
+
+    try {
+        const saved = { html:localStorage.getItem('codespace_web_html'), css:localStorage.getItem('codespace_web_css'), js:localStorage.getItem('codespace_web_js') };
+        if (saved.html !== null) editors.html.value = saved.html;
+        if (saved.css !== null) editors.css.value = saved.css;
+        if (saved.js !== null) editors.js.value = saved.js;
+    } catch (e) {}
+    updateMeta();
+})();
+</script>
+
 <script>
 console.log("⚡ [Trang 1] JavaScript đã sẵn sàng hoạt động!");
-
 </script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
-            <script>
-            (async function() {
-                const rawPy = "# Python Trang 1 Full-Auto\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nprint(\"🐍 [Trang 1] Đang thực thi Python...\")\nx = np.linspace(0, 10, 100)\ny = np.sin(x)\n\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color='#00b0ff', linewidth=2, label='sin(x)')\nplt.title('Trang 1: Đồ thị Hàm Sine')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.legend()\nplt.show()";
-                if (rawPy && rawPy.trim()) {
-                    if (typeof loadPyodide === 'function') {
-                        try {
-                            console.log("⏳ Đang khởi chạy môi trường Python (Pyodide)...");
-                            if (!window._pyodideInstance) {
-                                window._pyodideInstance = await loadPyodide();
-                            }
-
-                            function printToScreen(text, isError = false) {
-                                let pyContainer = document.getElementById('python-output');
-                                if (!pyContainer) {
-                                    pyContainer = document.createElement('div');
-                                    pyContainer.id = 'python-output';
-                                    pyContainer.style.cssText = 'background: #18181b; color: #4ade80; border: 1px solid #27272a; padding: 14px; margin: 15px auto; border-radius: 8px; font-family: "Courier New", Courier, monospace; font-size: 13px; white-space: pre-wrap; line-height: 1.5; max-width: 95%; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 90%; word-break: break-all;';
-                                    pyContainer.innerHTML = '<strong style="color: #38bdf8; display: block; margin-bottom: 8px; border-bottom: 1px solid #27272a; padding-bottom: 6px; font-size: 14px;">🐍 Terminal Python Output (P1):</strong>';
-                                    document.body.appendChild(pyContainer);
-                                }
-                                const line = document.createElement('div');
-                                if (isError) line.style.color = '#f87171';
-                                line.textContent = text;
-                                pyContainer.appendChild(line);
-                            }
-
-                            window._pyodideInstance.setStdout({ 
-                                batched: (msg) => { 
-                                    console.log(msg); 
-                                    printToScreen(msg, false); 
-                                } 
-                            });
-                            
-                            window._pyodideInstance.setStderr({ 
-                                batched: (msg) => { 
-                                    console.error(msg); 
-                                    printToScreen(msg, true); 
-                                } 
-                            });
-
-                            window._pyodideInstance.setStdin({
-                                stdin: () => {
-                                    const val = prompt("🐍 Python (P1) yêu cầu nhập dữ liệu (input):");
-                                    return val !== null ? val : "";
-                                }
-                            });
-
-                            console.log("📦 Đang tự động kiểm tra và tải các thư viện Python được import...");
-                            await window._pyodideInstance.loadPackagesFromImports(rawPy);
-
-                            await window._pyodideInstance.runPythonAsync(rawPy);
-
-                            if (rawPy.includes("matplotlib")) {
-                                try {
-                                    const imgData = await window._pyodideInstance.runPythonAsync(
-                                        "import io, base64\n" +
-                                        "import matplotlib.pyplot as plt\n" +
-                                        "if plt.get_fignums():\n" +
-                                        "    buf = io.BytesIO()\n" +
-                                        "    plt.savefig(buf, format='png', bbox_inches='tight')\n" +
-                                        "    buf.seek(0)\n" +
-                                        "    img_str = base64.b64encode(buf.read()).decode('utf-8')\n" +
-                                        "    plt.close('all')\n" +
-                                        "    img_str\n" +
-                                        "else:\n" +
-                                        "    ''"
-                                    );
-                                    if (imgData) {
-                                        let pyContainer = document.getElementById('python-output');
-                                        if (pyContainer) {
-                                            const img = document.createElement('img');
-                                            img.src = 'data:image/png;base64,' + imgData;
-                                            img.style.cssText = 'max-width: 100%; border-radius: 6px; margin-top: 10px; border: 1px solid #3f3f46; display: block;';
-                                            pyContainer.appendChild(img);
-                                        }
-                                    }
-                                } catch(e) { console.error("Lỗi xuất đồ thị:", e); }
-                            }
-                        } catch(err) {
-                            console.error("🐍 [Python Error] " + err.message);
-                        }
-                    } else {
-                        console.warn("⚠️ Không thể tải thư viện Pyodide. Hãy kiểm tra kết nối mạng để chạy Python.");
+<script>
+(async function() {
+    const rawPy = "# Python Trang 1 Full-Auto\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nprint(\"🐍 [Trang 1] Đang thực thi Python...\")\nx = np.linspace(0, 10, 100)\ny = np.sin(x)\n\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color='#00b0ff', linewidth=2, label='sin(x)')\nplt.title('Trang 1: Đồ thị Hàm Sine')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.legend()\nplt.show()";
+    if (rawPy && rawPy.trim()) {
+        if (typeof loadPyodide === 'function') {
+            try {
+                console.log("⏳ Đang khởi chạy môi trường Python (Pyodide)...");
+                if (!window._pyodideInstance) window._pyodideInstance = await loadPyodide();
+                function printToScreen(text, isError = false) {
+                    let pyContainer = document.getElementById('python-output');
+                    if (!pyContainer) {
+                        pyContainer = document.createElement('div');
+                        pyContainer.id = 'python-output';
+                        pyContainer.style.cssText = 'background:#18181b;color:#4ade80;border:1px solid #27272a;padding:14px;margin:15px auto;border-radius:8px;font-family:"Courier New",Courier,monospace;font-size:13px;white-space:pre-wrap;line-height:1.5;max-width:95%;box-shadow:0 4px 12px rgba(0,0,0,.3);width:90%;word-break:break-all;';
+                        pyContainer.innerHTML = '<strong style="color:#38bdf8;display:block;margin-bottom:8px;border-bottom:1px solid #27272a;padding-bottom:6px;font-size:14px;">🐍 Terminal Python Output (P1):</strong>';
+                        document.body.appendChild(pyContainer);
                     }
+                    const line = document.createElement('div');
+                    if (isError) line.style.color = '#f87171';
+                    line.textContent = text;
+                    pyContainer.appendChild(line);
                 }
-            })();
-            </script>
+                window._pyodideInstance.setStdout({ batched: msg => { console.log(msg); printToScreen(msg, false); } });
+                window._pyodideInstance.setStderr({ batched: msg => { console.error(msg); printToScreen(msg, true); } });
+                window._pyodideInstance.setStdin({ stdin: () => { const val = prompt("🐍 Python (P1) yêu cầu nhập dữ liệu (input):"); return val !== null ? val : ""; } });
+                console.log("📦 Đang tự động kiểm tra và tải các thư viện Python được import...");
+                await window._pyodideInstance.loadPackagesFromImports(rawPy);
+                await window._pyodideInstance.runPythonAsync(rawPy);
+                if (rawPy.includes("matplotlib")) {
+                    try {
+                        const imgData = await window._pyodideInstance.runPythonAsync("import io, base64\nimport matplotlib.pyplot as plt\nif plt.get_fignums():\n    buf = io.BytesIO()\n    plt.savefig(buf, format='png', bbox_inches='tight')\n    buf.seek(0)\n    img_str = base64.b64encode(buf.read()).decode('utf-8')\n    plt.close('all')\n    img_str\nelse:\n    ''");
+                        if (imgData) {
+                            const pyContainer = document.getElementById('python-output');
+                            if (pyContainer) { const img = document.createElement('img'); img.src = 'data:image/png;base64,' + imgData; img.style.cssText = 'max-width:100%;border-radius:6px;margin-top:10px;border:1px solid #3f3f46;display:block;'; pyContainer.appendChild(img); }
+                        }
+                    } catch(e) { console.error("Lỗi xuất đồ thị:", e); }
+                }
+            } catch(err) { console.error("🐍 [Python Error] " + err.message); }
+        } else console.warn("⚠️ Không thể tải thư viện Pyodide. Hãy kiểm tra kết nối mạng để chạy Python.");
+    }
+})();
+</script>
 </body>
 </html>
