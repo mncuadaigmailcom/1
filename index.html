@@ -607,6 +607,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .web-code-url-row { display: flex; gap: 7px; align-items: stretch; }
         .web-code-url-row input { flex: 1; min-width: 0; }
         .web-code-example { color: #7f8a94; font-size: 0.7rem; line-height: 1.45; }
+        .web-code-format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+        .web-code-format-card {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #3a3a44;
+            border-radius: 8px;
+            background: #202027;
+            color: #c5cbd2;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+        .web-code-format-card:has(input:checked) { border-color: #00b0ff; background: rgba(0,176,255,0.12); box-shadow: 0 0 0 1px rgba(0,176,255,0.28) inset; }
+        .web-code-format-card input { width: auto; margin-top: 2px; accent-color: #00b0ff; }
+        .web-code-format-card b { display: block; color: #f2f6fa; font-size: 0.76rem; }
+        .web-code-format-card small { display: block; margin-top: 3px; color: #7f8a94; font-size: 0.66rem; }
         .web-code-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
         .web-code-option {
             display: flex;
@@ -1153,13 +1171,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 </select>
             </div>
 
+            <div class="setting-item">
+                <label>Kiểu code muốn nhận:</label>
+                <div class="web-code-format-grid">
+                    <label class="web-code-format-card">
+                        <input type="radio" name="web-code-format" value="html" checked>
+                        <span><b>📄 HTML gộp</b><small>CSS và JS được gộp chung vào một tab HTML.</small></span>
+                    </label>
+                    <label class="web-code-format-card">
+                        <input type="radio" name="web-code-format" value="split">
+                        <span><b>🧩 HTML + CSS + JS</b><small>Tách code vào ba tab riêng biệt.</small></span>
+                    </label>
+                </div>
+            </div>
+
             <div class="web-code-options">
                 <label class="web-code-option">
                     <input type="checkbox" id="web-code-assets" checked>
                     <span><b>Tải CSS và JavaScript liên kết</b><br>Tự động đưa CSS/JS ngoài vào đúng tab khi máy chủ cho phép.</span>
                 </label>
                 <label class="web-code-option">
-                    <input type="checkbox" id="web-code-idea-fallback" checked>
+                    <input type="checkbox" id="web-code-idea-fallback">
                     <span><b>Dựng bản tham khảo nếu mã gốc bị chặn</b><br>Nếu không đọc được source, lấy nội dung công khai và dựng HTML/CSS tham khảo để bạn tìm ý tưởng. Bản này không phải code gốc.</span>
                 </label>
             </div>
@@ -4271,6 +4303,25 @@ body { margin:0; background:#101419; }`;
             };
         }
 
+        function getWebCodeImportFormat() {
+            const selected = document.querySelector('input[name="web-code-format"]:checked');
+            return selected ? selected.value : 'html';
+        }
+
+        function bundlePreparedWebsiteIntoHtml(prepared) {
+            const sections = ['<!-- Code Web: HTML gộp (HTML + CSS + JavaScript trong cùng một tab) -->'];
+            if (prepared.css && prepared.css.trim()) {
+                const safeCss = prepared.css.split('</sty' + 'le').join('<\\/sty' + 'le');
+                sections.push('<style data-code-web-bundled="css">\n' + safeCss + '\n</style>');
+            }
+            sections.push(prepared.html || '');
+            if (prepared.js && prepared.js.trim()) {
+                const safeJs = prepared.js.split('</scr' + 'ipt').join('<\\/scr' + 'ipt');
+                sections.push('<script data-code-web-bundled="javascript">\n' + safeJs + '\n</scr' + 'ipt>');
+            }
+            return sections.join('\n\n');
+        }
+
         async function importCodeFromWebsite() {
             if (webCodeImportRunning) return;
             const input = document.getElementById('web-code-url');
@@ -4288,7 +4339,9 @@ body { margin:0; background:#101419; }`;
             if (!saveWebCodeCustomProxy()) return;
 
             const targetPage = pageSelect ? pageSelect.value : activeEditPage;
-            if (!confirm('Code HTML/CSS/JS hiện tại của ' + (targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1') + ' sẽ được thay thế bằng code từ:\n\n' + sourceUrl + '\n\nBạn có muốn tiếp tục?')) return;
+            const importFormat = getWebCodeImportFormat();
+            const formatLabel = importFormat === 'html' ? 'HTML gộp' : 'HTML + CSS + JS tách riêng';
+            if (!confirm('Code hiện tại của ' + (targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1') + ' sẽ được thay thế bằng code từ:\n\n' + sourceUrl + '\n\nKiểu nhận: ' + formatLabel + '\n\nBạn có muốn tiếp tục?')) return;
 
             webCodeImportRunning = true;
             webCodeAbortController = new AbortController();
@@ -4320,13 +4373,17 @@ body { margin:0; background:#101419; }`;
                     prepared = await prepareWebsiteIdeaFallback(sourceUrl, webCodeAbortController.signal);
                 }
 
+                const outputHtml = importFormat === 'html' ? bundlePreparedWebsiteIntoHtml(prepared) : prepared.html;
+                const outputCss = importFormat === 'html' ? '' : prepared.css;
+                const outputJs = importFormat === 'html' ? '' : prepared.js;
+
                 if (targetPage === 'p2' && !isWeb2Enabled) toggleWeb2Feature(true);
-                setCode(targetPage, 'html', prepared.html);
-                setCode(targetPage, 'css', prepared.css);
-                setCode(targetPage, 'js', prepared.js);
-                safeSetLocalStorage(`codespace_${targetPage}_html`, prepared.html);
-                safeSetLocalStorage(`codespace_${targetPage}_css`, prepared.css);
-                safeSetLocalStorage(`codespace_${targetPage}_js`, prepared.js);
+                setCode(targetPage, 'html', outputHtml);
+                setCode(targetPage, 'css', outputCss);
+                setCode(targetPage, 'js', outputJs);
+                safeSetLocalStorage(`codespace_${targetPage}_html`, outputHtml);
+                safeSetLocalStorage(`codespace_${targetPage}_css`, outputCss);
+                safeSetLocalStorage(`codespace_${targetPage}_js`, outputJs);
 
                 switchActivePage(targetPage);
                 showEditor('html');
@@ -4336,7 +4393,10 @@ body { margin:0; background:#101419; }`;
                 if (prepared.ideaFallback) notes.push('Đây là bản tham khảo dựng từ nội dung công khai, không phải source gốc');
                 if (prepared.skippedCss) notes.push(prepared.skippedCss + ' CSS ngoài được giữ dưới dạng link');
                 if (prepared.skippedJs) notes.push(prepared.skippedJs + ' JavaScript ngoài được giữ dưới dạng link');
-                const summary = `${prepared.ideaFallback ? '💡 Đã dựng bản tham khảo' : '✅ Đã dán code'} vào ${targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1'}!\nHTML: ${prepared.html.length.toLocaleString()} ký tự • CSS: ${prepared.css.length.toLocaleString()} • JS: ${prepared.js.length.toLocaleString()}${notes.length ? '\n' + notes.join(' • ') : ''}`;
+                const sizeSummary = importFormat === 'html'
+                    ? `HTML gộp: ${outputHtml.length.toLocaleString()} ký tự (CSS/JS nằm chung trong tab HTML)`
+                    : `HTML: ${outputHtml.length.toLocaleString()} ký tự • CSS: ${outputCss.length.toLocaleString()} • JS: ${outputJs.length.toLocaleString()}`;
+                const summary = `${prepared.ideaFallback ? '💡 Đã dựng bản tham khảo' : '✅ Đã dán code'} vào ${targetPage === 'p2' ? 'Trang Web 2' : 'Trang Web 1'}!\nKiểu nhận: ${formatLabel}\n${sizeSummary}${notes.length ? '\n' + notes.join(' • ') : ''}`;
                 setWebCodeStatus(summary, 'success');
                 showAutoPasteToast(prepared.ideaFallback ? '💡 Đã tạo bản HTML/CSS tham khảo từ website!' : '🌐 Đã nhập code website vào HTML/CSS/JS!');
                 setTimeout(() => toggleWebCodeModal(false), 1400);
