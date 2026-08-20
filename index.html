@@ -138,10 +138,49 @@
         a { color: inherit; }
 
         .app-shell {
-            width: min(1180px, calc(100% - 32px));
+            width: min(100% - 32px, 560px);
             margin: 0 auto;
             padding: 24px 0 48px;
         }
+
+        /* Tích hợp các tính năng mới trực tiếp vào card Trang 1 hiện có,
+           thay vì tạo thêm một trang web hoặc một route riêng. */
+        .card {
+            width: 100%;
+            padding: 25px;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(17, 28, 53, 0.96), rgba(12, 20, 38, 0.94));
+            box-shadow: var(--shadow), 0 0 35px rgba(0, 176, 255, 0.08);
+            text-align: center;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .inline-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+        .inline-brand .brand-mark { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; }
+        .inline-brand strong { display: block; font-size: 13px; }
+        .inline-brand span:not(.brand-mark) { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+        .card .eyebrow { justify-content: center; margin-bottom: 10px; }
+        .card h1 { margin-right: auto; margin-left: auto; font-size: clamp(28px, 8vw, 42px); }
+        .page-description { max-width: 440px; margin-right: auto; margin-left: auto; color: var(--muted); font-size: 13px; }
+        .original-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 20px 0 23px; }
+        .embedded-panel { margin-top: 16px; text-align: left; box-shadow: none; }
+        .embedded-panel .panel-header { margin-bottom: 16px; }
+        .embedded-status { margin-top: 16px; text-align: left; }
+        .embedded-status .panel-header { margin-bottom: 13px; }
+        .quick-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; background: rgba(2, 6, 23, 0.3); }
+        .quick-link-copy { min-width: 0; }
+        .quick-link-copy strong { display: block; font-size: 12px; }
+        .quick-link-copy span { display: block; overflow: hidden; margin-top: 3px; color: var(--blue); font-family: "SFMono-Regular", Consolas, monospace; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+        .card-footnote { margin: 18px 0 0; color: var(--subtle); font-size: 10px; line-height: 1.55; }
+        .card-footnote a { color: var(--blue); text-decoration: none; }
+        .card-footnote a:hover { text-decoration: underline; }
 
         .topbar {
             display: flex;
@@ -435,7 +474,7 @@
             .hero-side { min-height: 190px; }
         }
         @media (max-width: 560px) {
-            .app-shell { width: min(100% - 20px, 1180px); padding-top: 14px; }
+            .app-shell { width: min(calc(100% - 20px), 560px); padding-top: 14px; }
             .topbar { align-items: flex-start; padding-bottom: 17px; }
             .topbar-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
             .hero-main, .hero-side, .panel { border-radius: 17px; padding: 19px; }
@@ -469,232 +508,153 @@
     </script>
 </head>
 <body>
-    <div class="app-shell">
-        <header class="topbar" aria-label="Thanh điều hướng Boss Bot GitHub">
-            <a class="brand" href="#dashboard" aria-label="Boss Bot GitHub, về đầu trang">
-                <span class="brand-mark" aria-hidden="true">🤖</span>
-                <span class="brand-copy">
-                    <strong>Boss Bot GitHub</strong>
-                    <span>Trang quản lý website</span>
-                </span>
-            </a>
-            <div class="topbar-actions">
-                <span class="status-badge">Hệ thống hoạt động</span>
-                <span class="version-badge">Trang 1.0</span>
-            </div>
-        </header>
-
-        <main id="dashboard">
-            <section class="hero" aria-labelledby="page-title">
-                <div class="hero-main">
-                    <p class="eyebrow">Làm mới trang web</p>
-                    <h1>Quản lý website gọn gàng, sẵn sàng mở rộng.</h1>
-                    <p>
-                        Giao diện Trang 1 được làm mới với khu vực đổi tên miền, xem trước liên kết
-                        và trạng thái chạy JavaScript/Python. Những tính năng soạn thảo cũ vẫn được giữ nguyên.
-                    </p>
-                    <div class="hero-actions">
-                        <button class="button button-primary" id="refresh-site-btn" type="button">
-                            <span aria-hidden="true">↻</span> Làm mới trang web
-                        </button>
-                        <a class="button button-ghost" href="#domain-panel">🌐 Đổi tên miền</a>
+    <main class="app-shell" id="dashboard">
+        <!-- Đây vẫn là card Trang 1 cũ; các tính năng mới được nhúng trực tiếp tại đây. -->
+        <section class="card" aria-labelledby="page-title">
+            <div class="card-header">
+                <div class="inline-brand">
+                    <span class="brand-mark" aria-hidden="true">🤖</span>
+                    <div>
+                        <strong>Boss Bot GitHub</strong>
+                        <span>Phần làm mới trang web</span>
                     </div>
                 </div>
-                <aside class="hero-side" aria-label="Tên miền hiện tại">
+                <span class="status-badge">Đang hoạt động</span>
+            </div>
+
+            <p class="eyebrow">Trang 1 · Độc lập</p>
+            <h1 id="page-title">Giao diện Trang 1 ✨</h1>
+            <p class="page-description">Trình soạn thảo VS Code với bộ HTML/CSS/JS/Python Trang 1 độc lập!</p>
+
+            <!-- Link cũ vẫn được giữ nguyên; nút làm mới chỉ tải lại đúng trang này. -->
+            <div class="original-actions">
+                <a class="button button-ghost" href="https://google.com" target="_blank" rel="noopener noreferrer">🔗 Link Thử Nhiệm</a>
+                <button class="button button-primary" id="refresh-site-btn" type="button"><span aria-hidden="true">↻</span> Làm mới trang web</button>
+            </div>
+
+            <section class="panel embedded-panel" id="domain-panel" aria-labelledby="domain-heading">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon" aria-hidden="true">🌐</div>
+                        <div>
+                            <h2 id="domain-heading">Đổi tên miền</h2>
+                            <p class="panel-subtitle">Tính năng được thêm trực tiếp vào Trang 1.</p>
+                        </div>
+                    </div>
+                    <div style="display: grid; justify-items: end; gap: 3px;">
+                        <span class="domain-badge" id="domain-state-badge">Bản xem trước</span>
+                        <span id="domain-saved-time" style="color: var(--subtle); font-size: 10px;">Chưa có thay đổi trong phiên này</span>
+                    </div>
+                </div>
+
+                <form class="domain-form" id="domain-form" novalidate>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="domain-input">Tên miền mới</label>
+                            <div class="input-wrap">
+                                <span class="input-prefix" aria-hidden="true">↗</span>
+                                <input id="domain-input" name="domain" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="bot.example.com" aria-describedby="domain-hint domain-feedback">
+                            </div>
+                            <p class="field-hint" id="domain-hint">Ví dụ: bot.tenmiencuaban.com</p>
+                        </div>
+                        <div class="field">
+                            <label for="protocol-select">Giao thức</label>
+                            <select id="protocol-select" name="protocol" aria-label="Chọn giao thức">
+                                <option value="https">https://</option>
+                                <option value="http">http://</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">✓ Áp dụng tên miền</button>
+                        <button class="button button-ghost" id="reset-domain-btn" type="button">Khôi phục</button>
+                        <p class="form-message info" id="domain-feedback" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+
+                <div class="domain-preview" aria-live="polite">
                     <div>
-                        <span class="hero-side-label">Tên miền đang dùng</span>
-                        <div class="hero-side-domain" id="hero-domain">bossbot.example.com</div>
-                        <div class="hero-side-url" id="hero-url">https://bossbot.example.com</div>
+                        <div class="preview-label">Địa chỉ xem trước</div>
+                        <div class="preview-url" id="domain-preview-url">https://bossbot.example.com</div>
                     </div>
-                    <div class="hero-side-footer">
-                        <small id="domain-saved-time">Chưa có thay đổi trong phiên này</small>
-                        <a class="edit-domain-link" href="#domain-panel">Chỉnh sửa →</a>
+                    <button class="button button-ghost button-small copy-button" id="copy-domain-btn" type="button">Sao chép</button>
+                </div>
+
+                <div class="health-card">
+                    <div class="health-copy">
+                        <span class="health-dot" id="health-dot" aria-hidden="true"></span>
+                        <div>
+                            <strong id="health-title">Chưa kiểm tra kết nối</strong>
+                            <span id="health-description">Thiết lập được lưu trên trình duyệt này; DNS thật cần được cấu hình ở hosting.</span>
+                        </div>
                     </div>
-                </aside>
+                    <button class="button button-ghost button-small" id="check-domain-btn" type="button">Kiểm tra</button>
+                </div>
+
+                <details class="dns-details">
+                    <summary>Hướng dẫn kết nối tên miền thật</summary>
+                    <div class="dns-content">
+                        <ol>
+                            <li>Vào trang quản lý DNS của nhà cung cấp tên miền.</li>
+                            <li>Thêm bản ghi CNAME trỏ tên miền phụ về máy chủ website.</li>
+                            <li>Nếu dùng tên miền gốc, chọn ALIAS/ANAME theo hướng dẫn hosting rồi chờ DNS cập nhật.</li>
+                        </ol>
+                        <div class="dns-record">
+                            <span class="record-type">CNAME</span>
+                            <code id="dns-record-name">www</code>
+                            <code id="dns-record-target">boss-bot-github.pages.dev</code>
+                        </div>
+                        <p style="margin: 10px 0 0; color: var(--subtle); font-size: 11px;">Đây là hướng dẫn mẫu. Đổi giá trị đích theo dịch vụ hosting bạn đang sử dụng.</p>
+                    </div>
+                </details>
             </section>
 
-            <div class="content-grid">
-                <div class="stack">
-                    <section class="panel" id="domain-panel" aria-labelledby="domain-heading">
-                        <div class="panel-header">
-                            <div class="panel-title">
-                                <div class="panel-icon" aria-hidden="true">🌐</div>
-                                <div>
-                                    <h2 id="domain-heading">Đổi tên miền</h2>
-                                    <p class="panel-subtitle">Lưu tên miền tuỳ chỉnh cho bản xem trước của website.</p>
-                                </div>
-                            </div>
-                            <span class="domain-badge" id="domain-state-badge">Bản xem trước</span>
+            <section class="panel embedded-status" aria-labelledby="runtime-heading">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon" aria-hidden="true">📡</div>
+                        <div>
+                            <h2 id="runtime-heading">Tính năng Trang 1</h2>
+                            <p class="panel-subtitle">Các tính năng cũ vẫn đang được chạy.</p>
                         </div>
-
-                        <form class="domain-form" id="domain-form" novalidate>
-                            <div class="field-row">
-                                <div class="field">
-                                    <label for="domain-input">Tên miền mới</label>
-                                    <div class="input-wrap">
-                                        <span class="input-prefix" aria-hidden="true">↗</span>
-                                        <input id="domain-input" name="domain" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="bot.example.com" aria-describedby="domain-hint domain-feedback">
-                                    </div>
-                                    <p class="field-hint" id="domain-hint">Ví dụ: bot.tenmiencuaban.com hoặc www.tenmiencuaban.com</p>
-                                </div>
-                                <div class="field">
-                                    <label for="protocol-select">Giao thức</label>
-                                    <select id="protocol-select" name="protocol" aria-label="Chọn giao thức">
-                                        <option value="https">https://</option>
-                                        <option value="http">http://</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-actions">
-                                <button class="button button-primary" type="submit">✓ Áp dụng tên miền</button>
-                                <button class="button button-ghost" id="reset-domain-btn" type="button">Khôi phục mặc định</button>
-                                <p class="form-message info" id="domain-feedback" role="status" aria-live="polite"></p>
-                            </div>
-                        </form>
-
-                        <div class="domain-preview" aria-live="polite">
-                            <div>
-                                <div class="preview-label">Địa chỉ xem trước</div>
-                                <div class="preview-url" id="domain-preview-url">https://bossbot.example.com</div>
-                            </div>
-                            <button class="button button-ghost button-small copy-button" id="copy-domain-btn" type="button">Sao chép</button>
-                        </div>
-
-                        <div class="health-card">
-                            <div class="health-copy">
-                                <span class="health-dot" id="health-dot" aria-hidden="true"></span>
-                                <div>
-                                    <strong id="health-title">Chưa kiểm tra kết nối</strong>
-                                    <span id="health-description">Lưu tên miền để tạo bản xem trước; DNS thật cần được cấu hình ở nhà cung cấp.</span>
-                                </div>
-                            </div>
-                            <button class="button button-ghost button-small" id="check-domain-btn" type="button">Kiểm tra</button>
-                        </div>
-
-                        <details class="dns-details">
-                            <summary>Hướng dẫn kết nối tên miền thật</summary>
-                            <div class="dns-content">
-                                <ol>
-                                    <li>Vào trang quản lý DNS của nhà cung cấp tên miền.</li>
-                                    <li>Thêm bản ghi CNAME cho tên miền phụ trỏ về máy chủ website.</li>
-                                    <li>Nếu dùng tên miền gốc, chọn ALIAS/ANAME theo hướng dẫn của dịch vụ hosting rồi chờ DNS cập nhật.</li>
-                                </ol>
-                                <div class="dns-record">
-                                    <span class="record-type">CNAME</span>
-                                    <code id="dns-record-name">www</code>
-                                    <code id="dns-record-target">boss-bot-github.pages.dev</code>
-                                </div>
-                                <p style="margin: 10px 0 0; color: var(--subtle); font-size: 11px;">Đây là hướng dẫn mẫu. Đổi giá trị đích theo dịch vụ hosting bạn đang sử dụng.</p>
-                            </div>
-                        </details>
-                    </section>
-
-                    <section class="panel" aria-labelledby="workspace-heading">
-                        <div class="panel-header">
-                            <div class="panel-title">
-                                <div class="panel-icon" aria-hidden="true">🧰</div>
-                                <div>
-                                    <h2 id="workspace-heading">Không gian Trang 1</h2>
-                                    <p class="panel-subtitle">Các tính năng đang được giữ lại sau khi làm mới giao diện.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="feature-grid">
-                            <article class="feature-card">
-                                <span class="feature-card-icon" aria-hidden="true">⚡</span>
-                                <strong>JavaScript</strong>
-                                <p>Chạy script trực tiếp trên trang và gửi log về trình soạn thảo.</p>
-                            </article>
-                            <article class="feature-card">
-                                <span class="feature-card-icon" aria-hidden="true">🐍</span>
-                                <strong>Python + Pyodide</strong>
-                                <p>Tự tải thư viện được import và hiển thị output cùng biểu đồ.</p>
-                            </article>
-                            <article class="feature-card">
-                                <span class="feature-card-icon" aria-hidden="true">🔗</span>
-                                <strong>Link thử nghiệm</strong>
-                                <p>Liên kết mẫu được cập nhật theo tên miền bạn đã lưu.</p>
-                            </article>
-                            <article class="feature-card">
-                                <span class="feature-card-icon" aria-hidden="true">💾</span>
-                                <strong>Lưu tự động</strong>
-                                <p>Thiết lập tên miền được lưu trong trình duyệt bằng localStorage.</p>
-                            </article>
-                        </div>
-                    </section>
+                    </div>
                 </div>
+                <div class="runtime-list">
+                    <div class="runtime-item">
+                        <div class="runtime-name"><span aria-hidden="true">⚡</span> JavaScript</div>
+                        <span class="runtime-state" id="javascript-status">Đang hoạt động</span>
+                    </div>
+                    <div class="runtime-item">
+                        <div class="runtime-name"><span aria-hidden="true">🐍</span> Python + Pyodide</div>
+                        <span class="runtime-state loading" id="python-status">Đang chuẩn bị…</span>
+                    </div>
+                    <div class="runtime-item">
+                        <div class="runtime-name"><span aria-hidden="true">💾</span> Cấu hình tên miền</div>
+                        <span class="runtime-state" id="storage-status">Sẵn sàng</span>
+                    </div>
+                </div>
+                <div class="quick-link" style="margin-top: 12px;">
+                    <div class="quick-link-copy">
+                        <strong>Link xem trước theo tên miền mới</strong>
+                        <span id="test-link-url">https://bossbot.example.com/</span>
+                    </div>
+                    <a class="button button-ghost button-small" id="test-link" href="https://bossbot.example.com/" target="_blank" rel="noopener noreferrer">Mở link</a>
+                </div>
+                <p class="runtime-note">Python được tải từ CDN Pyodide khi có kết nối mạng. Nếu CDN không khả dụng, phần trang cũ và chức năng đổi tên miền vẫn hoạt động.</p>
+            </section>
 
-                <aside class="stack" aria-label="Trạng thái trang">
-                    <section class="panel" aria-labelledby="runtime-heading">
-                        <div class="panel-header">
-                            <div class="panel-title">
-                                <div class="panel-icon" aria-hidden="true">📡</div>
-                                <div>
-                                    <h2 id="runtime-heading">Trạng thái chạy</h2>
-                                    <p class="panel-subtitle">Theo dõi các môi trường của trang.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="runtime-list">
-                            <div class="runtime-item">
-                                <div class="runtime-name"><span aria-hidden="true">⚡</span> JavaScript</div>
-                                <span class="runtime-state" id="javascript-status">Đang hoạt động</span>
-                            </div>
-                            <div class="runtime-item">
-                                <div class="runtime-name"><span aria-hidden="true">🐍</span> Python runtime</div>
-                                <span class="runtime-state loading" id="python-status">Đang chuẩn bị…</span>
-                            </div>
-                            <div class="runtime-item">
-                                <div class="runtime-name"><span aria-hidden="true">🗃️</span> Cấu hình</div>
-                                <span class="runtime-state" id="storage-status">Sẵn sàng</span>
-                            </div>
-                        </div>
-                        <p class="runtime-note">Python được tải từ CDN Pyodide khi có kết nối mạng. Nếu CDN không khả dụng, phần quản lý tên miền và JavaScript vẫn hoạt động bình thường.</p>
-                    </section>
-
-                    <section class="panel" aria-labelledby="link-heading">
-                        <div class="panel-header">
-                            <div class="panel-title">
-                                <div class="panel-icon" aria-hidden="true">🔗</div>
-                                <div>
-                                    <h2 id="link-heading">Liên kết thử nghiệm</h2>
-                                    <p class="panel-subtitle">Kiểm tra nhanh địa chỉ mới.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="link-test">
-                            <div class="link-test-copy">
-                                <strong>Trang đích mẫu</strong>
-                                <span id="test-link-url">https://bossbot.example.com/</span>
-                            </div>
-                            <a class="button button-ghost button-small" id="test-link" href="https://bossbot.example.com/" target="_blank" rel="noopener noreferrer">Mở link</a>
-                        </div>
-                    </section>
-
-                    <section class="panel" aria-labelledby="output-heading">
-                        <div class="panel-header">
-                            <div class="panel-title">
-                                <div class="panel-icon" aria-hidden="true">🖥️</div>
-                                <div>
-                                    <h2 id="output-heading">Python output</h2>
-                                    <p class="panel-subtitle">Kết quả chạy tự động của Trang 1.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="python-output" id="python-output" aria-live="polite">
-                            <strong class="python-output-heading">🐍 Terminal Python Output (P1):</strong>
-                            <span class="empty-output" id="python-output-placeholder">Đang khởi chạy môi trường Python…</span>
-                        </div>
-                    </section>
-                </aside>
+            <div class="python-output" id="python-output" aria-live="polite">
+                <strong class="python-output-heading">🐍 Terminal Python Output (P1):</strong>
+                <span class="empty-output" id="python-output-placeholder">Đang khởi chạy môi trường Python…</span>
             </div>
-        </main>
+            <p class="card-footnote">🤖 Boss Bot GitHub · Tên miền chỉ được đổi thật sau khi bạn cấu hình DNS tại nhà cung cấp hosting.</p>
+        </section>
 
         <footer class="footer">
-            <p>🤖 Boss Bot GitHub · Trang 1 độc lập</p>
-            <p><a href="#domain-panel">Quản lý tên miền</a> · <span id="footer-year"></span></p>
+            <p>Trang 1 độc lập · <a href="#domain-panel">Quản lý tên miền</a></p>
+            <p id="footer-year"></p>
         </footer>
-    </div>
+    </main>
 
     <script>
         (function () {
@@ -824,8 +784,10 @@
                 elements.input.value = settings.domain;
                 elements.protocol.value = settings.protocol;
                 elements.preview.textContent = url;
-                elements.heroDomain.textContent = settings.domain;
-                elements.heroUrl.textContent = url;
+                // Các phần hero của bản giao diện trước đây không còn hiển thị
+                // riêng; guard này giúp giữ tương thích nếu trình soạn thảo chèn lại chúng.
+                if (elements.heroDomain) elements.heroDomain.textContent = settings.domain;
+                if (elements.heroUrl) elements.heroUrl.textContent = url;
                 elements.testLinkUrl.textContent = `${url}/`;
                 elements.testLink.href = `${url}/`;
                 elements.savedTime.textContent = hasSavedInThisSession ? formatSavedTime(settings.savedAt) : 'Chưa có thay đổi trong phiên này';
