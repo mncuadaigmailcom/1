@@ -516,6 +516,49 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         #ai-active-key-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ai-active-key-change { flex: 0 0 auto; font-weight: 700; color: #00b0ff; }
 
+        /* Ba chế độ AI có thể bật độc lập: một, hai hoặc cả ba */
+        .ai-mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 9px;
+            background: #15151a;
+            border-bottom: 1px solid #26262c;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .ai-mode-bar::-webkit-scrollbar { display: none; }
+        .ai-mode-label {
+            flex: 0 0 auto;
+            color: #747e89;
+            font-size: 0.64rem;
+            font-weight: 700;
+            margin-right: 1px;
+        }
+        .ai-mode-toggle {
+            flex: 0 0 auto;
+            padding: 5px 8px;
+            border-radius: 999px;
+            border: 1px solid #34343d;
+            background: #202027;
+            color: #8d97a3;
+            font-size: 0.67rem;
+            font-weight: 700;
+            box-shadow: none;
+            opacity: 0.78;
+        }
+        .ai-mode-toggle:hover { opacity: 1; border-color: #59616d; }
+        .ai-mode-toggle.active {
+            opacity: 1;
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 2px 9px rgba(0,0,0,0.3);
+        }
+        .ai-mode-toggle[data-mode="fast"].active { background: linear-gradient(135deg, #f57c00, #ffb300); color: #231500; }
+        .ai-mode-toggle[data-mode="deep"].active { background: linear-gradient(135deg, #6a1b9a, #7b2ff7); }
+        .ai-mode-toggle[data-mode="code"].active { background: linear-gradient(135deg, #00796b, #00c853); color: #041e13; }
+        .ai-mode-toggle.active::after { content: " ✓"; font-size: 0.62rem; }
+
         /* Modal Quản Lý API Key */
         .ai-key-modal-content { width: 420px; }
         .ai-key-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-bottom: 16px; }
@@ -901,8 +944,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 <span id="ai-active-key-label">🔑 Chưa chọn API Key — bấm để thêm</span>
                 <span class="ai-active-key-change">Đổi ▾</span>
             </div>
+            <div id="ai-mode-bar" class="ai-mode-bar" aria-label="Chọn chế độ AI — có thể bật một, hai hoặc cả ba">
+                <span class="ai-mode-label">CHẾ ĐỘ:</span>
+                <button type="button" class="ai-mode-toggle" data-mode="fast" onclick="toggleAIAssistantMode('fast')" aria-pressed="false" title="Phản hồi nhanh, ngắn gọn và trực tiếp">⚡ Nhanh</button>
+                <button type="button" class="ai-mode-toggle" data-mode="deep" onclick="toggleAIAssistantMode('deep')" aria-pressed="false" title="Phân tích kỹ, kiểm tra lỗi và trường hợp đặc biệt">🧠 Suy nghĩ sâu</button>
+                <button type="button" class="ai-mode-toggle" data-mode="code" onclick="toggleAIAssistantMode('code')" aria-pressed="false" title="Ưu tiên viết code hoàn chỉnh, chạy được và giữ tính năng cũ">💻 Code</button>
+            </div>
             <div id="ai-chat-body" class="ai-body">
-                <div class="ai-msg bot">Xin chào! Tôi là AI Trợ lý lập trình. Hãy đặt câu hỏi hoặc yêu cầu viết code ở đây! 🚀</div>
+                <div class="ai-msg bot">Xin chào! Tôi là AI Trợ lý lập trình. Bạn có thể bật một, hai hoặc cả ba chế độ ⚡ Nhanh, 🧠 Suy nghĩ sâu và 💻 Code rồi gửi yêu cầu! 🚀</div>
             </div>
             <div id="ai-attach-preview" class="ai-attach-preview"></div>
             <div class="ai-footer">
@@ -1138,6 +1187,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         let autoPasteWarned = false;
         let aiApiKeys = loadAIKeyList();           // [{id, name, key}]
         let activeAIKeyId = localStorage.getItem('codespace_ai_active_key_id') || '';
+        let aiAssistantModes = loadAIAssistantModes(); // {fast, deep, code} — bật độc lập 1/2/3 chế độ
 
         let activeEditPage = 'p1';
         let activePreviewPage = 'p1';
@@ -1181,6 +1231,84 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             setTimeout(() => {
                 if (editors[currentTab]) editors[currentTab].layout();
             }, 200);
+        }
+
+        /* ---------- Chế độ AI: Nhanh / Suy nghĩ sâu / Code (bật độc lập 1, 2 hoặc 3) ---------- */
+        function loadAIAssistantModes() {
+            const defaults = { fast: true, deep: false, code: true };
+            try {
+                const raw = localStorage.getItem('codespace_ai_assistant_modes');
+                if (!raw) return defaults;
+                const saved = JSON.parse(raw);
+                const modes = {
+                    fast: saved.fast === true,
+                    deep: saved.deep === true,
+                    code: saved.code === true
+                };
+                return (modes.fast || modes.deep || modes.code) ? modes : defaults;
+            } catch (e) {
+                return defaults;
+            }
+        }
+
+        function saveAIAssistantModes() {
+            safeSetLocalStorage('codespace_ai_assistant_modes', JSON.stringify(aiAssistantModes));
+        }
+
+        function getActiveAIModes() {
+            return ['fast', 'deep', 'code'].filter(mode => aiAssistantModes[mode]);
+        }
+
+        function getActiveAIModeLabel() {
+            const labels = { fast: '⚡ Nhanh', deep: '🧠 Suy nghĩ sâu', code: '💻 Code' };
+            return getActiveAIModes().map(mode => labels[mode]).join(' + ');
+        }
+
+        function updateAIAssistantModeUI() {
+            document.querySelectorAll('.ai-mode-toggle').forEach(button => {
+                const isActive = aiAssistantModes[button.dataset.mode] === true;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            const modeBar = document.getElementById('ai-mode-bar');
+            if (modeBar) modeBar.title = 'Đang bật: ' + getActiveAIModeLabel();
+        }
+
+        function toggleAIAssistantMode(mode) {
+            if (!Object.prototype.hasOwnProperty.call(aiAssistantModes, mode)) return;
+            const previousValue = aiAssistantModes[mode];
+            aiAssistantModes[mode] = !previousValue;
+
+            // Người dùng có thể bật 1, 2 hoặc 3 chế độ, nhưng luôn phải còn ít nhất một chế độ.
+            if (getActiveAIModes().length === 0) {
+                aiAssistantModes[mode] = true;
+                showAutoPasteToast('⚠️ AI cần bật ít nhất một chế độ.');
+                return;
+            }
+
+            saveAIAssistantModes();
+            updateAIAssistantModeUI();
+            showAutoPasteToast('🤖 Chế độ AI: ' + getActiveAIModeLabel());
+        }
+
+        function buildAIAssistantModeInstructions() {
+            const instructions = [];
+            if (aiAssistantModes.fast) {
+                instructions.push('- CHẾ ĐỘ NHANH: đi thẳng vào giải pháp, phản hồi rõ ràng và hạn chế lời thừa.');
+            }
+            if (aiAssistantModes.deep) {
+                instructions.push('- CHẾ ĐỘ SUY NGHĨ SÂU: phân tích kỹ nguyên nhân, kiểm tra tính đúng đắn, lỗi tiềm ẩn, trường hợp đặc biệt và khả năng tương thích trước khi kết luận. Chỉ trình bày kết luận cùng giải thích cần thiết, không viết suy luận nội bộ dài dòng.');
+            }
+            if (aiAssistantModes.code) {
+                instructions.push('- CHẾ ĐỘ CODE: ưu tiên code hoàn chỉnh, chạy được, đúng ngôn ngữ, giữ nguyên tính năng cũ và đặt code trong khối markdown phù hợp để hệ thống có thể chèn vào editor.');
+            }
+            if (aiAssistantModes.fast && aiAssistantModes.deep) {
+                instructions.push('- KẾT HỢP NHANH + SÂU: hãy kiểm tra kỹ ở bên trong nhưng đưa ra câu trả lời cuối ngắn gọn, trực tiếp.');
+            }
+            if (aiAssistantModes.deep && aiAssistantModes.code) {
+                instructions.push('- KẾT HỢP SÂU + CODE: rà soát code, các phụ thuộc và tác động tới toàn bộ dự án trước khi đề xuất thay đổi.');
+            }
+            return `\nCHẾ ĐỘ AI ĐANG BẬT (${getActiveAIModeLabel()}):\n${instructions.join('\n')}\n`;
         }
 
         /* ---------- Quản lý danh sách nhiều API Key (có tên, đổi qua lại không mất chat) ---------- */
@@ -1396,7 +1524,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             const cppCode = getCode(activeEditPage, 'cpp');
 
             return `Bạn là trợ lý lập trình thông minh, có khả năng đọc và hiểu TOÀN BỘ dự án của người dùng gồm 5 phần: HTML, CSS, JS, Python và C++ (trang hiện tại: ${activeEditPage.toUpperCase()}). Tab người dùng đang mở là: ${currentTab.toUpperCase()}.
-
+${buildAIAssistantModeInstructions()}
 --- HTML ---
 \`\`\`html
 ${htmlCode}
@@ -1424,7 +1552,7 @@ ${cppCode}
 
 Yêu cầu người dùng: ${text}
 
-Hãy trả lời ngắn gọn, trực diện, dựa trên hiểu biết về TOÀN BỘ 5 phần code ở trên (kể cả khi câu hỏi liên quan đến cách các phần tương tác với nhau). Nếu cung cấp code mới cho một phần cụ thể, hãy đặt trong khối mã markdown đúng loại ngôn ngữ đó, ví dụ \`\`\`html, \`\`\`css, \`\`\`javascript, \`\`\`python, hoặc \`\`\`cpp, để hệ thống tự nhận diện và chèn đúng vào tab tương ứng. Nếu không sửa code, không cần đưa khối mã.`;
+Hãy phản hồi theo đúng các CHẾ ĐỘ AI đang bật và dựa trên hiểu biết về TOÀN BỘ 5 phần code ở trên (kể cả khi câu hỏi liên quan đến cách các phần tương tác với nhau). Nếu cung cấp code mới cho một phần cụ thể, hãy đặt trong khối mã markdown đúng loại ngôn ngữ đó, ví dụ \`\`\`html, \`\`\`css, \`\`\`javascript, \`\`\`python, hoặc \`\`\`cpp, để hệ thống tự nhận diện và chèn đúng vào tab tương ứng. Nếu không sửa code, không cần đưa khối mã.`;
         }
 
         let codeBlockIdCounter = 0;
@@ -2060,7 +2188,7 @@ Hãy trả lời ngắn gọn, trực diện, dựa trên hiểu biết về TO�
 
             const botMsg = document.createElement('div');
             botMsg.className = 'ai-msg bot';
-            botMsg.innerHTML = '<i>AI đang suy nghĩ...</i>';
+            botMsg.innerHTML = `<i>AI đang xử lý — ${escapeHtml(getActiveAIModeLabel())}...</i>`;
             chatBody.appendChild(botMsg);
             chatBody.scrollTop = chatBody.scrollHeight;
 
@@ -2270,7 +2398,7 @@ Hãy trả lời ngắn gọn, trực diện, dựa trên hiểu biết về TO�
                 return;
             }
 
-            chatBody.innerHTML = '<div class="ai-msg bot">Xin chào! Tôi là AI Trợ lý lập trình. Hãy đặt câu hỏi hoặc yêu cầu viết code ở đây! 🚀</div>';
+            chatBody.innerHTML = '<div class="ai-msg bot">Xin chào! Tôi là AI Trợ lý lập trình. Bạn có thể bật một, hai hoặc cả ba chế độ ⚡ Nhanh, 🧠 Suy nghĩ sâu và 💻 Code rồi gửi yêu cầu! 🚀</div>';
 
             const input = document.getElementById('ai-user-input');
             if (input) input.value = '';
@@ -3908,6 +4036,7 @@ Thư mục gồm: index.html, manifest.json, service-worker.js, icons/ (kèm kí
             document.getElementById('select-ads-size').value = adsSize;
 
             updateActiveKeyBar();
+            updateAIAssistantModeUI();
 
             let initialData = {
                 p1: { html: '', css: '', js: '', py: '', cpp: '' },
